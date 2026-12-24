@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build outputs and caches
+dist/
+build/
+.next/
+out/
+.nuxt/
+.output/
+.svelte-kit/
+.astro/
+.cache/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Local design handoff and unapproved source assets
+/design-reference/
+/design-exports/
+*.fig
+BE-design-*.zip
+
+# Test outputs
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Deployment tooling
+.vercel/
+.netlify/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
