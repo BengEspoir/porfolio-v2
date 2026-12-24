@@ -4,7 +4,7 @@ A redesign and upgrade of my personal portfolio, bringing together my work as a 
 
 ## Project status
 
-Design-to-code preparation. The Figma design is the source of truth; implementation will begin after the exported design package has been inspected. The application framework, build commands, and deployment configuration have not yet been finalized.
+Initial Next.js foundation on the development branch. The Figma design remains the source of truth. The temporary build-check page is not the approved portfolio. The first dependency installation and build are pending verification.
 
 ## Objectives
 
@@ -50,7 +50,7 @@ git clone https://github.com/BengEspoir/porfolio-v2.git
 cd porfolio-v2
 ```
 
-No dependencies or build steps are required for the initial repository setup. Application setup instructions will be added when the implementation is initialized.
+On the development branch, use Node.js 22 and run `npm install` followed by `npm run dev`. See [development instructions](docs/development.md) and [technical architecture](docs/architecture.md). The first install must generate a genuine lockfile; subsequent installs should use `npm ci`. Do not publish the temporary foundation as the portfolio.
 
 ## Author
 

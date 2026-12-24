@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
+import "@/styles/globals.css";
+import { PortfolioMotionProvider } from "@/components/motion/PortfolioMotionProvider";
+
+export const metadata: Metadata = {
+  title: "Beng Espoir — Portfolio v2",
+  description: "Portfolio development foundation. Not the public release.",
+  robots: { index: false, follow: false },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        <PortfolioMotionProvider>{children}</PortfolioMotionProvider>
+      </body>
+    </html>
+  );
+}

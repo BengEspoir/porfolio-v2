@@ -55,3 +55,6 @@ Desktop.ini
 .vscode/
 *.swp
 *.swo
+
+# Next.js generated declarations
+next-env.d.ts

@@ -1,0 +1,78 @@
+/* Source: verified BE / Portfolio collection and named text/effect styles.
+   Keep source-specific colors distinct from the broader semantic collections. */
+:root {
+  --be-brand: #1769ff;
+  --be-action: #105dea;
+  --be-paper: #f7f8f5;
+  --be-ink: #171717;
+  --be-white: #ffffff;
+  --be-muted: #445064;
+  --be-soft-blue: #e6eeff;
+  --be-availability: #158452;
+  --be-light-on-dark: #b4cfff;
+
+  --be-semantic-tinted: #e8eeff;
+  --be-semantic-text-secondary: #505c70;
+  --be-semantic-success: #15803d;
+
+  --be-space-4: 4px;
+  --be-space-8: 8px;
+  --be-space-12: 12px;
+  --be-space-16: 16px;
+  --be-space-24: 24px;
+  --be-space-32: 32px;
+  --be-space-48: 48px;
+  --be-space-64: 64px;
+  --be-space-96: 96px;
+  --be-space-128: 128px;
+  --be-radius-pill: 999px;
+  --be-shadow-soft: 0 8px 24px rgb(23 23 23 / 10%);
+  --be-overlay-blur: 16px;
+
+  --be-font-display: "Space Grotesk Variable", "Space Grotesk", sans-serif;
+  --be-font-body: "Inter Variable", "Inter", sans-serif;
+
+  --be-display-1-size: 96px;
+  --be-display-1-line: 100px;
+  --be-display-1-weight: 500;
+  --be-display-1-tracking: -0.04em;
+  --be-display-2-size: 64px;
+  --be-display-2-line: 68px;
+  --be-display-2-weight: 700;
+  --be-display-2-tracking: -0.03em;
+  --be-heading-1-size: 48px;
+  --be-heading-1-line: 54px;
+  --be-heading-1-weight: 500;
+  --be-heading-1-tracking: -0.03em;
+  --be-heading-2-size: 36px;
+  --be-heading-2-line: 42px;
+  --be-heading-2-weight: 500;
+  --be-heading-2-tracking: -0.02em;
+  --be-heading-3-size: 24px;
+  --be-heading-3-line: 30px;
+  --be-heading-3-weight: 400;
+  --be-heading-3-tracking: -0.01em;
+  --be-section-title-size: 72px;
+  --be-section-title-line: 72px;
+  --be-section-title-weight: 400;
+  --be-section-title-tracking: -0.03em;
+  --be-body-size: 16px;
+  --be-body-line: 24px;
+  --be-body-weight: 400;
+  --be-body-tracking: 0;
+  --be-document-size: 20px;
+  --be-document-line: 24px;
+  --be-document-weight: 400;
+  --be-document-tracking: -0.01em;
+  --be-meta-size: 14px;
+  --be-meta-line: 16px;
+  --be-meta-weight: 500;
+  --be-meta-tracking: 0;
+
+  /* Starting motion values, not final component-specific choreography. */
+  --be-motion-fast: 180ms;
+  --be-motion-standard: 300ms;
+  --be-motion-reveal: 650ms;
+  --be-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --be-motion-reveal-distance: 16px;
+}
