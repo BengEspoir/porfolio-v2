@@ -4,6 +4,7 @@ import Link from "next/link";
 import {recruiterFaq,testimonials} from "@/content/home";
 import {Artwork,Icon} from "./Visuals";
 import s from "./site.module.css";
+import {createDirectionalReveal} from "@/components/motion/directionalReveal";
 
 /** Motion controller for scroll effects. All content has a visible, static fallback. */
 export function SiteMotion(){
@@ -11,40 +12,20 @@ export function SiteMotion(){
   const root=document.documentElement;
   const media=window.matchMedia("(prefers-reduced-motion: reduce)");
   const elements=Array.from(document.querySelectorAll<HTMLElement>("[data-be-reveal]"));
-  let observer:IntersectionObserver|undefined;
+  const reveals=createDirectionalReveal(elements);
   let frame=0;
-  // Never hide an element while waiting for intersection. In the previous version
-  // the clipping mask made its intersection area zero, trapping the reveal forever.
-  const reset=()=>{
-   observer?.disconnect();
-   for(const el of elements){el.removeAttribute("data-be-pending");el.removeAttribute("data-be-shown");}
-   root.removeAttribute("data-be-motion");
-  };
-  const initialize=()=>{
-   reset();
-   if(media.matches)return;
-   root.setAttribute("data-be-motion","true");
-   if(!("IntersectionObserver" in window))return;
-   observer=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-     if(!entry.isIntersecting)continue;
-     const el=entry.target as HTMLElement;
-     // Only start a finite, non-retained entrance once it is actually visible.
-     el.dataset.beShown="true";
-     observer?.unobserve(el);
-    }
-   },{threshold:0,rootMargin:"0px 0px 0px 0px"});
-   for(const el of elements)observer.observe(el);
-  };
+  let allowEntrance=false;
   const update=()=>{
+   // Never set a hidden pending state. First downward entry is the only
+   // trigger for body entrances. Restored/upward content is already settled.
+   reveals.update(allowEntrance&&!media.matches);
+   allowEntrance=false;
    const raw=media.matches?1:Math.min(1,Math.max(0,window.scrollY/(window.innerWidth<=600?66:96)));
    const p=raw*raw*(3-2*raw);
    root.style.setProperty("--be-hero-progress",String(p));
    root.style.setProperty("--be-title-scale",String(.87+.13*p));
    root.style.setProperty("--be-title-offset",(1-p)*20+"px");
    root.style.setProperty("--be-title-ink","rgb("+Math.round(126+(23-126)*p)+" "+Math.round(143+(23-143)*p)+" "+Math.round(167+(23-167)*p)+")");
-   // The deck is deliberately left in its readable grid until the separate
-   // sticky-deck review is complete. Never overlap cards outside their section.
    for(const line of document.querySelectorAll<HTMLElement>("[data-be-timeline]")){
     const r=line.getBoundingClientRect();
     const progress=media.matches?1:Math.min(1,Math.max(0,(window.innerHeight*.8-r.top)/Math.max(1,r.height)));
@@ -52,15 +33,28 @@ export function SiteMotion(){
    }
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
-  const preference=()=>{initialize();schedule();};
-  initialize();schedule();
-  window.addEventListener("scroll",schedule,{passive:true});
-  window.addEventListener("resize",schedule,{passive:true});
+  const onScroll=()=>{allowEntrance=true;schedule();};
+  const onResize=()=>{reveals.settle();schedule();};
+  const preference=()=>{
+   if(media.matches)root.removeAttribute("data-be-motion");
+   else root.setAttribute("data-be-motion","true");
+   reveals.settle();schedule();
+  };
+  const onPageShow=(event:PageTransitionEvent)=>{if(event.persisted){reveals.settle();schedule();}};
+  if(!media.matches)root.setAttribute("data-be-motion","true");
+  reveals.start(!media.matches);
+  update();
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",onResize,{passive:true});
+  window.addEventListener("pageshow",onPageShow);
   media.addEventListener("change",preference);
   return()=>{
-   reset();cancelAnimationFrame(frame);
+   reveals.dispose();cancelAnimationFrame(frame);
+   root.removeAttribute("data-be-motion");
    for(const key of ["--be-hero-progress","--be-title-scale","--be-title-offset","--be-title-ink"])root.style.removeProperty(key);
-   window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);
+   window.removeEventListener("scroll",onScroll);
+   window.removeEventListener("resize",onResize);
+   window.removeEventListener("pageshow",onPageShow);
    media.removeEventListener("change",preference);
   };
  },[]);

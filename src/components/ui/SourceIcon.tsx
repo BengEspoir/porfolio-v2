@@ -1,14 +1,14 @@
 import type {CSSProperties} from "react";
 import s from "./source-components.module.css";
 
-type IconName="arrow-right"|"arrow-down"|"arrow-stack"|"location"|"menu-closed"|"menu-open"|"snowflake"|"design-icon"|"engineering-icon";
+type IconName="arrow-right"|"arrow-down"|"arrow-up"|"arrow-stack"|"location"|"menu-closed"|"menu-open"|"snowflake"|"design-icon"|"engineering-icon";
 
 /** Original Hugeicons path geometry and source menu marks; no alternate icon pack. */
 export function SourceIcon({name,className}:{name:IconName;className?:string}){
  const cl=[s.icon,className].filter(Boolean).join(" ");
- if(name==="arrow-right"||name==="arrow-down"){
+ if(name==="arrow-right"||name==="arrow-down"||name==="arrow-up"){
   return <svg className={cl} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-   <g transform={name==="arrow-down"?"rotate(90 12 12)":undefined}>
+   <g transform={name==="arrow-down"?"rotate(90 12 12)":name==="arrow-up"?"rotate(-90 12 12)":undefined}>
     <path d="M18.5 12H5 M13 18C13 18 19 13.581 19 12C19 10.419 13 6 13 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
    </g>
   </svg>;

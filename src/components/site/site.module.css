@@ -485,3 +485,9 @@
  .ribbonLoop{transform:none;}
  .ribbonTrack{overflow-x:auto;}
 }
+
+/* Original footer Back to top: 24px Hugeicons, Figma rotation +90 degrees. */
+.backToTop{display:inline-flex;align-items:center;gap:4px;min-height:32px;}
+.backToTopIcon{color:var(--be-light-on-dark);}
+.backToTop:hover .backToTopIcon{translate:0 -2px;transition:translate 220ms ease;}
+@media(prefers-reduced-motion:reduce){.backToTop:hover .backToTopIcon{translate:none;transition:none;}}
