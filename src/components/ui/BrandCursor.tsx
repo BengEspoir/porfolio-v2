@@ -32,9 +32,9 @@ function toneFor(node:Element,hand:boolean):Tone{
  // double-edge glyph remains visible without reading image pixels.
  if(complex)return "ink";
  const onBrand=Math.abs(rgb[0]-23)+Math.abs(rgb[1]-105)+Math.abs(rgb[2]-255)<100;
- if(onBrand)return contrast(ink,rgb)>=contrast(white,rgb)?"ink":"light";
+ if(onBrand)return contrast(ink,rgb)>=3?"ink":"light";
  if(contrast(white,rgb)>contrast(ink,rgb))return "light";
- if(hand&&contrast(brand,rgb)>=3)return "blue";
+ if((hand||rgb[2]-rgb[0]>12)&&contrast(brand,rgb)>=3)return "blue";
  return "ink";
 }
 function cursorURI(tone:Tone,hand:boolean){
