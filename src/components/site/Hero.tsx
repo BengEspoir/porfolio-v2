@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
+import {TrustStrip} from "@/components/ui/TrustStrip";
 import {MetricGroup} from "@/components/ui/MetricGroup";
 import {GlassCTA} from "@/components/ui/GlassCTA";
-import {Artwork,Icon} from "./Visuals";
+import {Artwork} from "./Visuals";
 import s from "./site.module.css";
 export function Hero(){
  return <section className={[s.container,s.hero].join(" ")} data-be-hero aria-labelledby="hero-title">
@@ -27,10 +27,6 @@ export function Hero(){
   <div className={s.metricMount}>
    <MetricGroup metrics={[{value:3,suffix:"+",label:"Years in design"},{value:10,suffix:"+",label:"Projects completed"},{value:2,label:"Startups I’ve worked with"}]}/>
   </div>
-  <div className={s.trust}>
-   <div className={s.location} data-be-reveal><Icon name="location"/><span>Yaoundé, Cameroon</span></div>
-   <Link href="/#testimonials" className={s.mentorLink} data-be-reveal><span className={s.mentors} aria-hidden="true">{[1,2,3,4,5].map(n=><span key={n} style={{animationDelay:n*55+"ms"}}><Artwork name={"mentor-"+n+".webp"}/></span>)}</span><strong>Trusted by mentors and peers</strong><Icon name="arrow-down"/></Link>
-   <div className={s.availability} data-be-reveal><span aria-hidden="true"/>Available for projects</div>
-  </div>
+  <TrustStrip/>
  </section>;
 }

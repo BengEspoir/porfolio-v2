@@ -194,20 +194,23 @@
 @keyframes beGlassLand{from{opacity:.08;translate:0 26px;scale:.986;}to{opacity:1;translate:0 0;scale:1;}}
 @keyframes beCardText{from{opacity:.12;translate:0 10px;clip-path:inset(0 0 80% 0);}to{opacity:1;translate:0 0;clip-path:inset(0);}}
 @keyframes beArrowArrive{from{opacity:.2;scale:.76;rotate:-8deg;}to{opacity:1;scale:1;rotate:0deg;}}
-/* The same card masters are used in the review grid and homepage deck. */
+/* One pinned stage; one separately scaled grid; four independently dealt cards. */
 .deckTrack{position:relative;min-width:0;padding-bottom:var(--deck-travel,0px);}
 .deckStage{position:relative;isolation:isolate;}
+.deckGrid{position:relative;transform-origin:top center;}
 .deckSlot{position:relative;min-width:0;}
-.deckTrack[data-deck-mode="deal"] .deckStage,.deckTrack[data-deck-mode="peel"] .deckStage{position:sticky;top:var(--deck-top,98px);}
-.deckStage[data-deck-mode="peel"]{grid-template-columns:1fr;gap:0;}
-.deckStage[data-deck-mode="peel"] .deckSlot{grid-area:1/1;}
-.deckStage[data-deck-mode="peel"] .deckSlot>.reasonCard{height:100%;}
-.deckStage[data-deck-mode="deal"] .reasonCard,.deckStage[data-deck-mode="peel"] .reasonCard,.deckStage[data-deck-mode="flow"] .reasonCard{transform:translate(var(--deal-x,0px),var(--deal-y,0px)) rotate(var(--deal-r,0deg)) scale(var(--deal-scale,1));opacity:var(--deal-opacity,1);transform-origin:center;animation:none!important;}
-.deckStage .reasonContent{opacity:var(--deal-copy,1);translate:0 calc((1 - var(--deal-copy,1))*12px);}
-.deckStage[data-deck-mode="deal"] .reasonContent h3,.deckStage[data-deck-mode="deal"] .reasonContent p,.deckStage[data-deck-mode="peel"] .reasonContent h3,.deckStage[data-deck-mode="peel"] .reasonContent p{animation:none!important;}
+.deckSlot>.reasonCard{height:100%;}
+.deckTrack[data-deck-mode="deal"] .deckStage,.deckTrack[data-deck-mode="peel"] .deckStage{position:sticky;top:var(--deck-top,104px);}
+.deckGrid[data-deck-mode="deal"],.deckGrid[data-deck-mode="peel"]{transform:scale(var(--stage-fit,1));}
+.deckGrid[data-deck-mode="peel"]{grid-template-columns:1fr;gap:0;}
+.deckGrid[data-deck-mode="peel"] .deckSlot{grid-area:1/1;}
+.deckGrid[data-deck-mode="deal"] .reasonCard,.deckGrid[data-deck-mode="peel"] .reasonCard,.deckGrid[data-deck-mode="flow"] .reasonCard{transform:translate(var(--deal-x,0px),var(--deal-y,0px)) rotate(var(--deal-r,0deg)) scale(var(--deal-scale,1));opacity:var(--deal-opacity,1);transform-origin:center;animation:none!important;}
+.deckGrid .reasonContent{opacity:var(--deal-copy,1);translate:0 calc((1 - var(--deal-copy,1))*12px);}
+.deckGrid[data-deck-mode="deal"] .reasonContent h3,.deckGrid[data-deck-mode="deal"] .reasonContent p,.deckGrid[data-deck-mode="peel"] .reasonContent h3,.deckGrid[data-deck-mode="peel"] .reasonContent p,.deckGrid[data-deck-mode="deal"] .reasonNumber,.deckGrid[data-deck-mode="peel"] .reasonNumber{animation:none!important;}
 @media(prefers-reduced-motion:reduce){
  .deckTrack{padding-bottom:0!important;}
  .deckStage{position:relative!important;}
- .deckStage .reasonCard{transform:none!important;opacity:1!important;}
- .deckStage .reasonContent{opacity:1!important;translate:none!important;}
+ .deckGrid{transform:none!important;}
+ .deckGrid .reasonCard{transform:none!important;opacity:1!important;}
+ .deckGrid .reasonContent{opacity:1!important;translate:none!important;}
 }

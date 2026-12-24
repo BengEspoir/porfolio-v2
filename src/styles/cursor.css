@@ -1,0 +1,9 @@
+/* Native cursor URL plus a browser fallback. Never hide the real cursor. */
+@media (any-hover:hover) and (any-pointer:fine){
+ html[data-be-custom-cursor="true"] body,
+ html[data-be-custom-cursor="true"] body *{cursor:var(--be-active-cursor,auto)!important;}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-be-custom-cursor="true"] body,
+ html[data-be-custom-cursor="true"] body *{cursor:revert!important;}
+}

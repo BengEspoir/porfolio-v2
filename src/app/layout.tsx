@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@/styles/globals.css";
+import "@/styles/cursor.css";
+import {BrandCursor} from "@/components/ui/BrandCursor";
+import {ProjectCursor} from "@/components/site/MotionEnhancements";
 import { PortfolioMotionProvider } from "@/components/motion/PortfolioMotionProvider";
 
 export const metadata: Metadata = {
@@ -15,7 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en">
       <body>
-        <PortfolioMotionProvider>{children}</PortfolioMotionProvider>
+        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>
       </body>
     </html>
   );

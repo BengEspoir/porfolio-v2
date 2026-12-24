@@ -247,8 +247,8 @@
 :global(html[data-be-motion]) .ornament_two{animation:beSwing 10s -3s ease-in-out infinite;}
 :global(html[data-be-motion]) .ornament_three{animation:beSwing 7s -1s ease-in-out infinite;}
 :global(html[data-be-motion]) .snowflake{animation:beSnow 9s ease-in-out infinite;}
-:global(html[data-be-motion]) .availability>span{animation:beSignal 2.4s ease-in-out infinite;}
-:global(html[data-be-motion]) .availability{animation:beSwing 8s 1s ease-in-out infinite;}
+/* Availability ring is now owned by TrustStrip. */
+/* The availability label never rotates or swings. */
 :global(html[data-be-motion]) .askVisible .askAvatar{animation:beAvatar 7s ease-in-out infinite;}
 :global(html[data-be-motion]) .project:global([data-be-shown="true"]) .devices{animation:beDevice 720ms 80ms cubic-bezier(.22,1,.36,1) backwards;}
 :global(html[data-be-motion]) .project:global([data-be-shown="true"]) .projectGlass{animation:bePanel 650ms 180ms cubic-bezier(.22,1,.36,1) backwards;}
@@ -529,3 +529,31 @@
 :global(html[data-be-motion-paused="true"]) .site *,:global(html[data-be-motion-paused="true"]) .site *::before,:global(html[data-be-motion-paused="true"]) .site *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
 :global(html[data-be-motion-paused="true"]) .ribbonTrack{overflow-x:auto;}
 :global(html[data-be-motion-paused="true"]) .projectCursor{display:none;}
+
+/* Trust strip: stable centre, separately moving side content. */
+.trust{position:relative;isolation:isolate;}
+.trustSlot{position:relative;min-width:0;}
+.trustSlot[data-trust-slot="mentors"]{z-index:2;}
+.trustSlot[data-trust-slot="location"]>div,.trustSlot[data-trust-slot="availability"]>div{transform:translateX(var(--trust-x,0px));opacity:var(--trust-opacity,1);}
+.availability{animation:none!important;rotate:none!important;transform-origin:center;}
+.availabilitySignal{position:relative;display:block;isolation:isolate;width:9px;height:9px;flex:none;border-radius:50%;background:var(--be-availability);}
+.availabilitySignal::after{content:"";position:absolute;inset:0;z-index:-1;border:1.5px solid var(--be-availability);border-radius:50%;opacity:0;transform:scale(1);}
+:global(html[data-be-motion]) .trust[data-trust-state="settled"][data-trust-visible="true"] .availabilitySignal::after{animation:beAvailabilityRing 2.2s cubic-bezier(.18,.6,.3,1) infinite;}
+@keyframes beAvailabilityRing{0%,10%{transform:scale(1);opacity:.68;}65%,100%{transform:scale(2.8);opacity:0;}}
+@media(prefers-reduced-motion:reduce){.trustSlot>div{transform:none!important;opacity:1!important;}.availabilitySignal::after{animation:none!important;}}
+:global(html[data-be-motion-paused="true"]) .trustSlot>div{transform:none!important;opacity:1!important;}
+/* Cursor modes are meaningful actions rather than decorative toolbar glyphs. */
+.galleryImageButton{display:block;width:100%;padding:0;cursor:zoom-in;text-align:left;}
+.galleryImageButton:focus-visible{outline:3px solid var(--be-action);outline-offset:5px;}
+.galleryDialog{box-sizing:border-box;width:min(95vw,1240px);max-width:95vw;max-height:94dvh;border:0;border-radius:24px;padding:16px;background:var(--be-paper);color:var(--be-ink);box-shadow:0 18px 80px #17171750;overflow:hidden;}
+.galleryDialog::backdrop{background:#171717b8;backdrop-filter:blur(7px);}
+.galleryHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 16px;}
+.galleryHeader strong{font:600 16px/1.3 var(--be-font-display);}
+.galleryHeader button{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:var(--be-ink);color:white;font-size:26px;cursor:pointer;flex:none;}
+.galleryScroll{max-height:76dvh;overflow:auto;overscroll-behavior:contain;background:#e8eeff;border-radius:12px;}
+.galleryZoomImage{display:block;box-sizing:border-box;width:100%;border:0;padding:12px;background:transparent;cursor:zoom-in;}
+.galleryZoomImage img{display:block;margin-inline:auto;width:auto;height:auto;max-width:100%;max-height:70dvh;object-fit:contain;}
+.galleryZoomImage[data-zoomed="true"]{width:max(100%,var(--zoom-width,1200px));cursor:zoom-out;}
+.galleryZoomImage[data-zoomed="true"] img{width:100%;height:auto;max-height:none;max-width:none;}
+.galleryHint{margin:10px 4px 0;font-size:12px;color:var(--be-muted);}
+@media(max-width:600px){.galleryDialog{padding:10px;border-radius:16px;}.galleryImageButton.caseMobile{width:62%;}.galleryHeader strong{font-size:14px;}}

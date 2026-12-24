@@ -1,0 +1,9 @@
+# Signature motion V4 — homepage review correction
+
+The user's 22:08 screen recording confirmed that the old deck's viewport-fit guard selected flow mode on an ordinary laptop. This update separates the sticky stage from the grid, computes a temporary whole-grid fit, starts with four overlapped independent cards, and deals 01→02→03→04 on native scroll. The grid restores scale 1 before release. Mobile uses a stacked peel sequence where the viewport permits; only very short screens fall back to an in-flow reveal. No browser scroll hijacking. All final card content remains HTML.
+
+The trust strip uses the original three-column arrangement. The mentor group is stationary; the two side groups start near its centre and spread into their original positions. The availability label is static after arrival. Only its green dot emits a small concentric pulse, while visible and motion is enabled.
+
+The site-wide pointer is a native custom SVG cursor (20px circle, actual hotspot, subtle shadow); dark/light and blue interactive variants use contrast from computed background colors. Complex imagery uses contrasting outlines rather than claiming sampled pixel contrast. The hand is an original vector, not copied from Figma or a third-party cursor sprite. Native grab/grabbing, text and zoom cursors remain meaningful. The case-study image viewer now actually supports click-to-enlarge, zoom-in/out, Escape and focus restoration; only the existing artwork is shown, not a new high-resolution gallery.
+
+Tests cover a 1440×720 viewport (the previous fallback condition), four sequential cards, trust alignment and real image viewer. The original visual design, main branch and backend are unchanged. Vercel compilation and deployed browser validation are separate gates. No custom cursor is forced on touch devices or reduced-motion sessions.
