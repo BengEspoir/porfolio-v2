@@ -45,3 +45,27 @@ while(offset+30 <= buf.length && buf.readUInt32LE(offset)===0x04034b50) {
 }
 if(pending.size)throw new Error("Missing artwork entries: "+[...pending].join(", "));
 console.log("Prepared "+names.size+" verified portfolio artwork files.");
+
+// Optional second curated bundle. Existing preview remains usable before the
+// owner uploads it; a present archive must match its exact approved checksum.
+const extensionArchive="BE-Portfolio-Extended-Artwork.zip";
+let extra=null;
+try{extra=await readFile(extensionArchive);}catch(error){if(error.code!=="ENOENT")throw error;}
+const extensionNames=new Set(["agriculnet-full-web.webp","agriculnet-full-phone.webp","agriculnet-full-ios.webp","agriculnet-full-android.webp","agriculnet-full-verification.webp","dropam-full-ios.webp","dropam-full-android.webp","dropam-full-web.webp","oneplace-full.webp","mazal-full.webp","motherly-full.webp","vyroq-full.webp","afriksabify-full.webp","dropam-ios-1.webp","dropam-ios-2.webp","dropam-ios-3.webp","dropam-ios-4.webp","dropam-ios-5.webp","dropam-android-1.webp","dropam-android-2.webp","dropam-android-3.webp","dropam-android-4.webp","dropam-android-5.webp","glass-insight-2.webp","glass-insight-3.webp","oneplace-card.webp","oneplace-phone.webp","mazal-phone.webp"]);
+if(extra){
+ if(createHash("sha256").update(extra).digest("hex")!=="5ccbf9cfd7bae866cfb44c8d905bc9452ac45955f7faff45d7253627e60ce4e3")throw new Error("Extended artwork bundle integrity check failed.");
+ let o=0;const remaining=new Set(extensionNames);
+ while(o+30<=extra.length&&extra.readUInt32LE(o)===0x04034b50){
+  const flags=extra.readUInt16LE(o+6),method=extra.readUInt16LE(o+8),packed=extra.readUInt32LE(o+18),size=extra.readUInt32LE(o+22),nl=extra.readUInt16LE(o+26),xl=extra.readUInt16LE(o+28);
+  const name=extra.subarray(o+30,o+30+nl).toString("utf8"),start=o+30+nl+xl,end=start+packed;
+  const leaf=name.startsWith("public/media/")?name.slice(13):"";
+  if((flags&9)!==0||!remaining.has(leaf)||end>extra.length||size>8_000_000)throw new Error("Unexpected extended asset: "+name);
+  const data=method===0?extra.subarray(start,end):method===8?inflateRawSync(extra.subarray(start,end),{maxOutputLength:8_000_000}):null;
+  if(!data||data.length!==size)throw new Error("Invalid extended asset: "+name);
+  const dest=resolve(output,leaf);if(dirname(dest)!==output)throw new Error("Unsafe extended asset path");
+  await writeFile(dest,data);remaining.delete(leaf);o=end;
+ }
+ if(remaining.size)throw new Error("Missing extended assets: "+[...remaining].join(", "));
+ console.log("Prepared "+extensionNames.size+" verified extended project artwork files.");
+}else console.log("Extended artwork not uploaded yet; source-ready directory fallback enabled.");
+await writeFile(resolve("src/content/extended-artwork.ts"),"export const extendedArtworkReady:boolean="+Boolean(extra)+";\n");

@@ -4,9 +4,9 @@ import Image from "next/image";
 import {Artwork} from "@/components/site/Visuals";
 import s from "@/components/site/site.module.css";
 
-type GalleryImage={name:string;alt:string;width:number;height:number;kind:"desktop"|"mobile"};
+export type GalleryImage={name:string;alt:string;width:number;height:number;kind:"desktop"|"mobile"};
 /** Honest zoom affordance for the existing case-study artwork, using a native modal. */
-export function CaseStudyGallery({images}:{images:readonly GalleryImage[]}){
+export function CaseStudyGallery({images,sourceLayout=false}:{images:readonly GalleryImage[];sourceLayout?:boolean}){
  const [selected,setSelected]=useState<number|null>(null),[zoomed,setZoomed]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null),origin=useRef<HTMLButtonElement|null>(null),scroll=useRef<HTMLDivElement>(null);
  const item=selected===null?null:images[selected];
@@ -18,8 +18,8 @@ export function CaseStudyGallery({images}:{images:readonly GalleryImage[]}){
  function close(){setSelected(null);setZoomed(false);}
  function toggleZoom(){setZoomed(v=>!v);if(scroll.current)scroll.current.scrollTo({left:0,top:0,behavior:"instant"});}
  return <>
-  <div className={s.caseGallery} data-be-reveal>
-   {images.map((im,i)=><button key={im.name} type="button" className={[s.galleryImageButton,im.kind==="desktop"?s.caseDesktop:s.caseMobile].join(" ")} aria-label={"Enlarge "+im.alt} aria-haspopup="dialog" data-be-cursor="zoom-in" onClick={e=>{origin.current=e.currentTarget;setZoomed(false);setSelected(i);}}><Artwork name={im.name} alt={im.alt}/></button>)}
+  <div className={s.caseGallery} data-source-layout={sourceLayout?"true":undefined} data-be-reveal>
+   {images.map((im,i)=><button key={im.name} type="button" className={[s.galleryImageButton,im.kind==="desktop"?s.caseDesktop:s.caseMobile].join(" ")} style={sourceLayout?{"--gallery-ratio":im.width+"/"+im.height,"--gallery-width":Math.min(1040,580*im.width/im.height)+"px"} as React.CSSProperties:undefined} aria-label={"Enlarge "+im.alt} aria-haspopup="dialog" data-be-cursor="zoom-in" onClick={e=>{origin.current=e.currentTarget;setZoomed(false);setSelected(i);}}><Artwork name={im.name} alt={im.alt}/></button>)}
   </div>
   <dialog ref={dialog} className={s.galleryDialog} aria-label="Project artwork viewer" onClose={()=>{setSelected(null);setZoomed(false);origin.current?.focus();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
    {item&&<>

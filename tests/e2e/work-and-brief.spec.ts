@@ -1,0 +1,30 @@
+import {expect,test} from "@playwright/test";
+test("all seven project cards and source filters",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/work");
+ await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(7);
+ await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:"Mobile apps",exact:true}).click();
+ await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(4);
+ await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:"SaaS",exact:true}).click();
+ await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(2);
+ await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:/Templates/}).click();
+ await expect(page.getByRole("heading",{name:"Coming soon",exact:true})).toBeVisible();
+});
+test("six-step branch and honest message review",async({page})=>{
+ await page.goto("/project-brief");
+ await page.getByRole("radio",{name:"Engineering",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
+ await page.getByRole("radio",{name:"An idea",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
+ await page.getByRole("radio",{name:"API integration",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
+ await page.getByLabel("Describe the goal").fill("Help users check their order.");await page.getByRole("button",{name:"Continue"}).click();
+ await page.getByRole("radio",{name:"Request a consultation",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
+ await expect(page.getByRole("heading",{name:"Check your brief"})).toBeVisible();await page.getByRole("button",{name:"Add contact details"}).click();
+ await page.getByLabel("Name",{exact:true}).fill("Sample person");await page.getByLabel("Email",{exact:true}).fill("sample@example.com");await page.getByRole("button",{name:"Review message"}).click();
+ await expect(page.getByRole("heading",{name:"Message prepared"})).toBeVisible();await expect(page.getByRole("link",{name:"Open WhatsApp"})).toHaveAttribute("href",/wa\.me/);
+});
+test("desktop trust waits for pointer and spreads",async({page},testInfo)=>{
+ test.skip(testInfo.project.name!=="desktop","Fine pointer only");await page.goto("/");await page.mouse.move(0,0);
+ const trust=page.locator('[data-component="trust-strip"]');await page.evaluate(()=>{const t=document.querySelector('[data-component="trust-strip"]')!;window.scrollBy(0,t.getBoundingClientRect().top-innerHeight*.58);});
+ await expect(trust).toHaveAttribute("data-trust-state","folded");
+ await trust.locator('[data-trust-slot="mentors"]').hover();
+ await expect(trust).toHaveAttribute("data-trust-trigger","hover");
+ await expect(trust).toHaveAttribute("data-trust-state","settled",{timeout:2500});
+});
