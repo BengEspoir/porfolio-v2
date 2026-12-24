@@ -93,7 +93,7 @@ export function Faq(){
   <button className={s.faqMore} type="button" onClick={()=>setMore(v=>!v)}>{more?"Show fewer questions":"Show all 10 questions"}<Icon name="arrow-down"/></button>
  </div>;
 }
-export function AskEspoir(){
+export function AskEspoir({inline=false}:{inline?:boolean}={}){
  const [visible,setVisible]=useState(false);const [open,setOpen]=useState(false);const dialog=useRef<HTMLDialogElement>(null);const trigger=useRef<HTMLButtonElement>(null);const [answer,setAnswer]=useState<string|null>(null);
  useEffect(()=>{
   const el=document.getElementById("shipped");if(!el)return;
@@ -106,7 +106,7 @@ export function AskEspoir(){
  useEffect(()=>{const d=dialog.current;if(!d)return;if(open&&!d.open)d.showModal();if(!open&&d.open)d.close();},[open]);
  const questions=[{q:"What roles are you interested in?",a:recruiterFaq[1].a},{q:"What have you built from scratch?",a:recruiterFaq[2].a},{q:"Are you open to remote work?",a:recruiterFaq[9].a}];
  return <>
-  <button type="button" ref={trigger} className={[s.askTrigger,visible?s.askVisible:""].join(" ")} aria-expanded={open} onClick={()=>{setOpen(true);setAnswer(null)}}><span className={s.askAvatar}><AskAvatar/></span>Ask Espoir</button>
-  <dialog className={s.askDialog} ref={dialog} onClose={()=>{setOpen(false);trigger.current?.focus()}}><div className={s.askDialogHeader}><strong>Ask Espoir</strong><button type="button" onClick={()=>setOpen(false)} aria-label="Close Ask Espoir">×</button></div><p>What would you like to know about my work?</p>{questions.map(item=><button type="button" className={s.askQuestion} key={item.q} onClick={()=>setAnswer(item.a)}>{item.q}</button>)}{answer&&<p className={s.askAnswer} aria-live="polite">{answer}</p>}<Link href="/#contact" onClick={()=>setOpen(false)}>Let’s get in touch</Link></dialog>
+  <button type="button" ref={trigger} className={inline?s.askInline:[s.askTrigger,visible?s.askVisible:""].join(" ")} aria-expanded={open} onClick={()=>{setOpen(true);setAnswer(null)}}><span className={s.askAvatar}><AskAvatar/></span>Ask Espoir</button>
+  <dialog className={s.askDialog} ref={dialog} onClose={()=>{setOpen(false);trigger.current?.focus()}}><div className={s.askDialogHeader}><strong>Ask Espoir</strong><button type="button" onClick={()=>setOpen(false)} aria-label="Close Ask Espoir">×</button></div><p>What would you like to know about my work?</p>{questions.map(item=><button type="button" className={s.askQuestion} key={item.q} onClick={()=>setAnswer(item.a)}>{item.q}</button>)}{answer&&<p className={s.askAnswer} aria-live="polite">{answer}</p>}<Link href="/contact" onClick={()=>setOpen(false)}>Let’s get in touch</Link></dialog>
  </>;
 }

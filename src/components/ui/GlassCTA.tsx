@@ -7,7 +7,7 @@ import s from "./source-components.module.css";
 /** Source tray 338.34×66 / 257.41×56 / 278.41×58 / 230.89×58.
  * One shared moving highlight, two genuine links. Focus remains independent of hover.
  */
-export function GlassCTA({workHref="/#work",talkHref="/#contact"}:{workHref?:string;talkHref?:string}){
+export function GlassCTA({workHref="/#work",talkHref="/contact"}:{workHref?:string;talkHref?:string}){
  const [hover,setHover]=useState<0|1|null>(null);
  const [focus,setFocus]=useState<0|1|null>(null);
  const active=hover??focus??0;

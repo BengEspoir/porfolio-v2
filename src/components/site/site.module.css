@@ -614,3 +614,41 @@
 @keyframes beEyeBlink{0%,43%,49%,100%{scale:1 1;}46%{scale:1 .08;}}
 @keyframes beEyeLook{0%,12%,90%,100%{translate:0 0;}20%,33%{translate:-4px 1px;}44%,58%{translate:4px -1px;}72%,80%{translate:0 2px;}}
 @media(prefers-reduced-motion:reduce){.avatarEyes,.avatarGaze{animation:none!important;}}
+
+/* Final home signature: one-shot attention cue; centre remains stationary. */
+.trust[data-trust-state="unfolding"] .trustSlot[data-trust-slot="location"]>div,.trust[data-trust-state="unfolding"] .trustSlot[data-trust-slot="availability"]>div{transition:transform 680ms cubic-bezier(.18,1,.34,1),opacity 430ms 70ms ease-out;}
+.trust[data-trust-state="folded"] .trustSlot[data-trust-slot="location"]>div,.trust[data-trust-state="folded"] .trustSlot[data-trust-slot="availability"]>div{pointer-events:none;}
+.winterOrnaments{position:absolute;right:1%;top:0;width:113px;height:159.17px;pointer-events:none;}
+.winterOrnaments>span{display:flex;flex-direction:column;align-items:center;position:absolute;top:0;transform-origin:50% 0;}
+.winterOrnaments i{display:block;flex:none;width:1px;background:#A5C8FF;}
+.winterOrnaments b{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,#BADBFF 16%,#1769FF 55%,#144CBC 100%);box-shadow:0 10px 15px rgb(12 52 134/.165);display:grid;place-items:center;flex:none;}
+.winterOrnaments svg{width:61%;height:61%;}
+.winterOne{left:0;width:31.8584%;}.winterOne i{height:47.75px;}
+.winterTwo{left:47.7876%;width:22.1239%;}.winterTwo i{height:66.055px;}.winterTwo b{background:radial-gradient(circle at 32% 28%,#fff 0%,#D6EAFF 50%,#589AFF 100%);}
+.winterThree{right:0;width:14.1593%;}.winterThree i{height:33.42px;}
+:global(html[data-be-motion]) .winterOne{animation:bePendulum 6s -1.5s ease-in-out infinite;}
+:global(html[data-be-motion]) .winterTwo{animation:bePendulum 8s -4s ease-in-out infinite;}
+:global(html[data-be-motion]) .winterThree{animation:bePendulum 5s -2.3s ease-in-out infinite;}
+@keyframes bePendulum{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+:global(html[data-be-motion]) .heroSideLeft .snowflake{animation:beSnowDrift 9s ease-in-out infinite;}
+:global(html[data-be-motion]) .heroSideRight .snowflake{animation:beSnowDrift 11s -3s ease-in-out infinite reverse;}
+@keyframes beSnowDrift{0%,100%{transform:translate(0,0) rotate(0);}30%{transform:translate(4px,-6px) rotate(7deg);}70%{transform:translate(-3px,4px) rotate(-5deg);}}
+@media(max-width:1000px){.winterOrnaments{width:79px;height:105px;right:0;}.winterOne i{height:33.4px;}.winterTwo i{height:46.2px;}.winterThree i{height:23.4px;}}
+@media(max-width:600px){.winterOrnaments{width:47px;height:89px;}.winterOne i{height:20px;}.winterTwo i{height:27.5px;}.winterThree i{height:14px;}}
+.christmasWelcome{position:fixed;inset:0;z-index:1000;background:var(--be-brand);color:#fff;display:grid;place-items:center;pointer-events:none;text-align:center;animation:beChristmasScreen 1000ms ease-in-out both;}
+.christmasWelcome>div{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;animation:beChristmasText 420ms cubic-bezier(.22,1,.36,1) both;}
+.christmasWelcome span{font:500 clamp(17px,2.2vw,30px)/1.3 var(--be-font-body);letter-spacing:-.025em;}
+.christmasWelcome strong{font:700 clamp(48px,7vw,96px)/1.04 var(--be-font-display);letter-spacing:-.055em;}
+@keyframes beChristmasScreen{0%,66%{opacity:1;}100%{opacity:0;}}
+@keyframes beChristmasText{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+:global(html[data-be-welcome]) .hero *,:global(html[data-be-welcome]) .header *{animation-play-state:paused!important;}
+@media(prefers-reduced-motion:reduce){.winterOrnaments>span,.heroSideLeft .snowflake,.heroSideRight .snowflake{animation:none!important;}.christmasWelcome{display:none;}}
+/* Service entrance is independent from hover: rear sheet, front sheet, content. */
+:global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceArt{animation:beServiceArtwork 850ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceSheets i:first-child{animation-delay:100ms;}
+:global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceSheets i:nth-child(2){animation-delay:200ms;}
+:global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceContent{animation:bePanel 720ms 290ms cubic-bezier(.22,1,.36,1) backwards;}
+@keyframes beServiceArtwork{from{opacity:.25;scale:1.04;}to{opacity:1;scale:1;}}
+.askInline{display:inline-flex;align-items:center;gap:8px;height:52px;padding:6px 16px 6px 6px;background:var(--be-ink);color:white;border:0;border-radius:999px;font:700 16px/1.2 var(--be-font-display);cursor:pointer;}.askInline .askAvatar{flex:none;}
+.insightLink{display:block;min-width:0;text-decoration:none;color:inherit;border-radius:28px;}.insightLink .insight{height:100%;}.insightRead{display:inline-flex;gap:10px;align-items:center;color:white;font-size:14px;font-weight:600;}.insightLink:hover .insightArt{transform:scale(1.05);}
+.footerActions a[data-footer-action="0"]{background:white;color:var(--be-ink);}.footerActions a[data-footer-action="2"]{background:#ffffff1a;}

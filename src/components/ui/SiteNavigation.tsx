@@ -5,7 +5,7 @@ import {usePathname} from "next/navigation";
 import {SourceWordmark} from "./Wordmark";
 import {MenuButton} from "./MenuButton";
 import s from "./source-components.module.css";
-const links=[{label:"Home",href:"/"},{label:"About",href:"/#about"},{label:"Expertise",href:"/#expertise"},{label:"Portfolio",href:"/work"},{label:"Process",href:"/#process"},{label:"Contact",href:"/#contact"}] as const;
+const links=[{label:"Home",href:"/"},{label:"About",href:"/about"},{label:"Expertise",href:"/#expertise"},{label:"Portfolio",href:"/work"},{label:"Process",href:"/process"},{label:"Contact",href:"/contact"}] as const;
 
 /** Figma desktop 1238.41×64, tablet 758.97×64, phone 349.84×56, compact 287.06×56. */
 export function SiteNavigation(){
@@ -18,7 +18,7 @@ export function SiteNavigation(){
   document.addEventListener("keydown",escape);document.addEventListener("pointerdown",outside);
   return()=>{document.removeEventListener("keydown",escape);document.removeEventListener("pointerdown",outside);};
  },[open]);
- const active=(href:string)=>href==="/"?path==="/"||path==="/review/components":href==="/work"&&path.startsWith("/work");
+ const active=(href:string)=>href==="/"?path==="/"||path==="/review/components":href==="/#expertise"?path.startsWith("/expertise/"):path===href||path.startsWith(href+"/");
  function group(items:readonly typeof links[number][],side:"left"|"right"){
   return <div className={s.navGroup} data-side={side}>{items.map(x=><Link key={x.href} href={x.href} aria-current={active(x.href)?"page":undefined}>{x.label}</Link>)}</div>;
  }

@@ -1,12 +1,13 @@
 "use client";
 import {TrustStrip} from "@/components/ui/TrustStrip";
+import {WinterOrnaments} from "@/components/ui/WinterOrnaments";
 import {MetricGroup} from "@/components/ui/MetricGroup";
 import {GlassCTA} from "@/components/ui/GlassCTA";
 import {Artwork} from "./Visuals";
 import s from "./site.module.css";
 export function Hero(){
  return <section className={[s.container,s.hero].join(" ")} data-be-hero aria-labelledby="hero-title">
-  <div className={s.ornaments} aria-hidden="true">{["one","two","three"].map(x=><span key={x} className={s["ornament_"+x as keyof typeof s]}><Artwork name={"ornament-"+x+".svg"}/></span>)}</div>
+  <WinterOrnaments/>
   <p className={s.greeting} data-be-reveal>Hi, I’m Beng Espoir.</p>
   <h1 className={s.roles} id="hero-title"><span>PRODUCT DESIGNER</span><span>SOFTWARE ENGINEER</span></h1>
   <div className={s.heroComposition}>

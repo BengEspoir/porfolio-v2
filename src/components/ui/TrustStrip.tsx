@@ -4,33 +4,53 @@ import Link from "next/link";
 import {Artwork,Icon} from "@/components/site/Visuals";
 import s from "@/components/site/site.module.css";
 
-/** Three final grid cells; the two outer content groups travel from the centre.
- * The mentor group is the fixed anchor. Only the availability dot pulses. */
+/** The mentor group remains the anchor. Pointer entry, keyboard focus, or
+ * scroll arrival releases the two side groups exactly once. */
 export function TrustStrip(){
  const root=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{
   const el=root.current;if(!el)return;
-  const slots=Array.from(el.querySelectorAll<HTMLElement>("[data-trust-slot]"));
-  const left=slots[0],middle=slots[1],right=slots[2];if(!left||!middle||!right)return;
+  const [left,middle,right]=Array.from(el.querySelectorAll<HTMLElement>("[data-trust-slot]"));
+  if(!left||!middle||!right)return;
   const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let frame=0;
-  function update(){
-   const box=el!.getBoundingClientRect(),vh=window.innerHeight;
-   const reduced=media.matches||document.documentElement.dataset.beMotionPaused==="true";
-   const raw=reduced?1:Math.max(0,Math.min(1,(vh*.99-box.top)/(vh*.46)));
-   const p=raw*raw*(3-2*raw);
-   const centre=middle.offsetLeft+middle.offsetWidth/2;
-   left.style.setProperty("--trust-x",(centre-left.offsetLeft-left.offsetWidth/2)*(1-p)+"px");
-   right.style.setProperty("--trust-x",(centre-right.offsetLeft-right.offsetWidth/2)*(1-p)+"px");
-   el!.style.setProperty("--trust-opacity",String(.06+.94*Math.max(0,Math.min(1,(p-.24)/.76))));
-   el!.dataset.trustState=p>=.995?"settled":"unfolding";
-   el!.dataset.trustVisible=String(box.bottom>0&&box.top<vh);
+  let started=false,frame=0,timer=0;
+  const reduced=()=>media.matches||document.documentElement.dataset.beMotionPaused==="true";
+  function settle(){
+   started=true;window.clearTimeout(timer);
+   el!.dataset.trustState="settled";el!.style.setProperty("--trust-opacity","1");
+   for(const slot of [left,right])slot.style.setProperty("--trust-x","0px");
   }
-  function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});}
-  update();
-  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});
+  function fold(){
+   if(started)return;
+   const centre=middle.offsetLeft+middle.offsetWidth/2;
+   left.style.setProperty("--trust-x",(centre-left.offsetLeft-left.offsetWidth/2)+"px");
+   right.style.setProperty("--trust-x",(centre-right.offsetLeft-right.offsetWidth/2)+"px");
+   el!.style.setProperty("--trust-opacity","0");
+   el!.dataset.trustState="folded";
+  }
+  function launch(){
+   if(started)return;
+   if(reduced()){settle();return;}
+   started=true;el!.dataset.trustState="unfolding";
+   for(const slot of [left,right])slot.style.setProperty("--trust-x","0px");
+   el!.style.setProperty("--trust-opacity","1");
+   timer=window.setTimeout(settle,730);
+  }
+  function check(){
+   frame=0;const box=el!.getBoundingClientRect(),vh=window.innerHeight;
+   el!.dataset.trustVisible=String(box.bottom>0&&box.top<vh);
+   if(reduced()||box.bottom<=0){settle();return;}
+   if(box.top<vh*.88&&box.bottom>0)launch();
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(check);}
+  function resize(){fold();schedule();}
+  if(reduced()||el.getBoundingClientRect().bottom<=0)settle();
+  else fold();
+  schedule();
+  el.addEventListener("pointerenter",launch);el.addEventListener("focusin",launch);
+  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",resize,{passive:true});
   window.addEventListener("be-motion-preference",schedule);media.addEventListener("change",schedule);
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.removeEventListener("be-motion-preference",schedule);media.removeEventListener("change",schedule);el.style.removeProperty("--trust-opacity");left.style.removeProperty("--trust-x");right.style.removeProperty("--trust-x");el.removeAttribute("data-trust-state");el.removeAttribute("data-trust-visible");};
+  return()=>{cancelAnimationFrame(frame);window.clearTimeout(timer);el.removeEventListener("pointerenter",launch);el.removeEventListener("focusin",launch);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",resize);window.removeEventListener("be-motion-preference",schedule);media.removeEventListener("change",schedule);el.style.removeProperty("--trust-opacity");left.style.removeProperty("--trust-x");right.style.removeProperty("--trust-x");el.removeAttribute("data-trust-state");el.removeAttribute("data-trust-visible");};
  },[]);
  return <div className={s.trust} ref={root} data-component="trust-strip">
   <div className={s.trustSlot} data-trust-slot="location"><div className={s.location}><Icon name="location"/><span>Yaoundé, Cameroon</span></div></div>

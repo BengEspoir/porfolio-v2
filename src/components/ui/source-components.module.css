@@ -216,3 +216,14 @@
  .deckGrid .reasonCard{transform:none!important;opacity:1!important;}
  .deckGrid .reasonContent{opacity:1!important;translate:none!important;}
 }
+
+/* Source Process related-work card: 607.2 × 601.19; same component and interaction. */
+.featuredCard[data-size="compact"]{aspect-ratio:607.2/601.19;min-height:420px;--orbit-start:13.09cqw;--orbit-step:16.89cqw;}
+.featuredCard[data-size="compact"] .projectDesktop{left:8%;top:12%;width:77%;}
+.featuredCard[data-size="compact"] .projectPhone{left:44%;top:31%;width:24%;border-radius:20px;}
+.featuredCard[data-size="compact"] .projectSecondary{left:71%;top:22%;width:24%;border-radius:20px;}
+.featuredCard[data-size="compact"] .projectExtra{display:none;}
+.featuredCard[data-size="compact"] .projectOverlay{left:3%;right:3%;bottom:3%;width:auto;padding:clamp(16px,5cqw,30.23px);min-height:190.83px;}
+@media(max-width:1000px){.featuredCard[data-size="compact"]{min-height:420px;}.featuredCard[data-size="compact"] .projectOverlay{min-height:155px;}}
+@media(max-width:600px){.featuredCard[data-size="compact"]{height:388px;min-height:388px;aspect-ratio:auto;}.featuredCard[data-size="compact"] .projectOverlay{min-height:174px;}.featuredCard[data-size="compact"] .projectPhone,.featuredCard[data-size="compact"] .projectSecondary{border-radius:12px;}}
+@media(max-width:350px){.featuredCard[data-size="compact"]{height:365px;min-height:365px;}.featuredCard[data-size="compact"] .projectOverlay{min-height:189px;}}

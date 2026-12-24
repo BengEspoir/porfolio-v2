@@ -10,7 +10,7 @@ export function ServiceCard({service:p}:Props){
   <div className={s.serviceContent} data-service-layer="front">
    <span className={s.serviceIcon}><Icon name={p.key+"-icon"}/></span>
    <h3 data-be-reveal>{p.title}</h3><p data-be-reveal>{p.copy}</p>
-   <div data-be-reveal><Action href="/#contact">{p.action}</Action></div>
+   <div data-be-reveal><Action href={p.key==="design"?"/expertise/product-design":"/expertise/software-engineering"}>{p.action}</Action></div>
   </div>
  </article>;
 }

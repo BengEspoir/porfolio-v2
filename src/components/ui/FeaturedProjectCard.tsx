@@ -5,13 +5,14 @@ import s from "./source-components.module.css";
 
 export type FeaturedProjectCardProps={
  href:string;title:string;category:string;summary:string;theme:"vyroq"|"agriculnet"|"dropam";
+ variant?:"featured"|"compact";
  artwork:{desktop:string;phone:string;secondary:string;extra?:string};
 };
 /** Only the individual product screenshots are artwork. The gradients, orbits,
  * device frames, panel, headings, copy, and arrow are real responsive elements.
  */
-export function FeaturedProjectCard({href,title,category,summary,theme,artwork}:FeaturedProjectCardProps){
- return <Link href={href} className={s.featuredCard} data-theme={theme} data-component="featured-project" data-be-reveal aria-label={"Read "+title+" case study"}>
+export function FeaturedProjectCard({href,title,category,summary,theme,artwork,variant="featured"}:FeaturedProjectCardProps){
+ return <Link href={href} className={s.featuredCard} data-theme={theme} data-size={variant} data-component="featured-project" data-be-reveal aria-label={"Read "+title+" case study"}>
   <div className={s.projectOrbits} aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{"--orbit":i} as React.CSSProperties}/>)}</div>
   <div className={s.projectArtwork} data-component="project-artwork">
    <div className={s.projectDesktop}><Image src={artwork.desktop} alt={title+" desktop interface"} fill sizes="(max-width: 600px) 70vw, 56vw" unoptimized/></div>
