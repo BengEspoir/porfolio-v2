@@ -15,7 +15,10 @@
 .mockup img,.phone img{object-fit:cover;object-position:top;}
 .artwork[data-has-phone="true"] .mockup{width:78%;}
 .phone{right:8%;top:5%;width:25%;aspect-ratio:9/19;border-radius:19px;}
-.artwork[data-mobile-only="true"] .mockup{left:34%;width:32%;height:100%;border-radius:22px;}
+/* Shan’Or uses its own wide storefront screenshot, never the unrelated mobile art. */
+.artwork[data-landscape-only="true"]{background:linear-gradient(145deg,#F6ECD9,#D9B77B);}
+.artwork[data-landscape-only="true"] .mockup{left:4%;top:8%;width:92%;height:auto;aspect-ratio:1517/774;border-radius:12px;}
+.artwork[data-landscape-only="true"] .mockup img{object-fit:contain;}
 .pending{position:absolute;inset:0 0 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--be-muted);}
 .pending strong{font:700 clamp(26px,4vw,48px)/1.1 var(--be-font-display);color:var(--project-accent);}
 .pending small{font-size:12px;}

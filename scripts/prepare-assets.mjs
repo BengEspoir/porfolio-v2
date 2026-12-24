@@ -48,12 +48,12 @@ console.log("Prepared "+names.size+" verified portfolio artwork files.");
 
 // Optional second curated bundle. Existing preview remains usable before the
 // owner uploads it; a present archive must match its exact approved checksum.
-const extensionArchive="BE-Portfolio-Extended-Artwork.zip";
+const extensionArchive="BE-Portfolio-Extended-Artwork-v2.zip";
 let extra=null;
 try{extra=await readFile(extensionArchive);}catch(error){if(error.code!=="ENOENT")throw error;}
-const extensionNames=new Set(["agriculnet-full-web.webp","agriculnet-full-phone.webp","agriculnet-full-ios.webp","agriculnet-full-android.webp","agriculnet-full-verification.webp","dropam-full-ios.webp","dropam-full-android.webp","dropam-full-web.webp","oneplace-full.webp","mazal-full.webp","motherly-full.webp","vyroq-full.webp","afriksabify-full.webp","dropam-ios-1.webp","dropam-ios-2.webp","dropam-ios-3.webp","dropam-ios-4.webp","dropam-ios-5.webp","dropam-android-1.webp","dropam-android-2.webp","dropam-android-3.webp","dropam-android-4.webp","dropam-android-5.webp","glass-insight-2.webp","glass-insight-3.webp","oneplace-card.webp","oneplace-phone.webp","mazal-phone.webp"]);
+const extensionNames=new Set(["agriculnet-full-web.webp","agriculnet-full-phone.webp","agriculnet-full-ios.webp","agriculnet-full-android.webp","agriculnet-full-verification.webp","dropam-full-ios.webp","dropam-full-android.webp","dropam-full-web.webp","oneplace-full.webp","mazal-full.webp","shanor-full.webp","vyroq-full.webp","afriksabify-full.webp","dropam-ios-1.webp","dropam-ios-2.webp","dropam-ios-3.webp","dropam-ios-4.webp","dropam-ios-5.webp","dropam-android-1.webp","dropam-android-2.webp","dropam-android-3.webp","dropam-android-4.webp","dropam-android-5.webp","glass-insight-2.webp","glass-insight-3.webp","oneplace-card.webp","oneplace-phone.webp","mazal-phone.webp"]);
 if(extra){
- if(createHash("sha256").update(extra).digest("hex")!=="5ccbf9cfd7bae866cfb44c8d905bc9452ac45955f7faff45d7253627e60ce4e3")throw new Error("Extended artwork bundle integrity check failed.");
+ if(createHash("sha256").update(extra).digest("hex")!=="446f2156e4abab3a62222d6d49c8e36de9ec76905ecf99daf7d3b65fa6b1e465")throw new Error("Extended artwork bundle integrity check failed.");
  let o=0;const remaining=new Set(extensionNames);
  while(o+30<=extra.length&&extra.readUInt32LE(o)===0x04034b50){
   const flags=extra.readUInt16LE(o+6),method=extra.readUInt16LE(o+8),packed=extra.readUInt32LE(o+18),size=extra.readUInt32LE(o+22),nl=extra.readUInt16LE(o+26),xl=extra.readUInt16LE(o+28);

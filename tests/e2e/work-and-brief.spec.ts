@@ -3,7 +3,7 @@ test("all seven project cards and source filters",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/work");
  await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(7);
  await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:"Mobile apps",exact:true}).click();
- await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(4);
+ await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(3);
  await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:"SaaS",exact:true}).click();
  await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(2);
  await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:/Templates/}).click();
@@ -27,4 +27,13 @@ test("desktop trust waits for pointer and spreads",async({page},testInfo)=>{
  await trust.locator('[data-trust-slot="mentors"]').hover();
  await expect(trust).toHaveAttribute("data-trust-trigger","hover");
  await expect(trust).toHaveAttribute("data-trust-state","settled",{timeout:2500});
+});
+
+test("Shan’Or replaces Motherly and is categorized as web work",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/work?category=web");
+ await expect(page.getByRole("link",{name:"Read Shan’Or Cosmetics case study"})).toBeVisible();
+ await expect(page.getByRole("link",{name:"Read Motherly case study"})).toHaveCount(0);
+ await page.getByRole("link",{name:"Read Shan’Or Cosmetics case study"}).click();
+ await expect(page.getByRole("heading",{level:1})).toHaveText("Putting together a WordPress beauty storefront");
+ await expect(page.getByRole("link",{name:"Visit live website"})).toHaveAttribute("href","https://shanorcosmetics.com/");
 });
