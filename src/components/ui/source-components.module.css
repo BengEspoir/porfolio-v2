@@ -195,7 +195,9 @@
 @keyframes beCardText{from{opacity:.12;translate:0 10px;clip-path:inset(0 0 80% 0);}to{opacity:1;translate:0 0;clip-path:inset(0);}}
 @keyframes beArrowArrive{from{opacity:.2;scale:.76;rotate:-8deg;}to{opacity:1;scale:1;rotate:0deg;}}
 /* One pinned stage; one separately scaled grid; four independently dealt cards. */
-.deckTrack{position:relative;min-width:0;padding-bottom:var(--deck-travel,0px);}
+.deckTrack{position:relative;min-width:0;}
+/* Sticky containment is measured against the content box, not padding. */
+.deckTrack::after{content:"";display:block;height:var(--deck-travel,0px);pointer-events:none;}
 .deckStage{position:relative;isolation:isolate;}
 .deckGrid{position:relative;transform-origin:top center;}
 .deckSlot{position:relative;min-width:0;}
@@ -208,7 +210,7 @@
 .deckGrid .reasonContent{opacity:var(--deal-copy,1);translate:0 calc((1 - var(--deal-copy,1))*12px);}
 .deckGrid[data-deck-mode="deal"] .reasonContent h3,.deckGrid[data-deck-mode="deal"] .reasonContent p,.deckGrid[data-deck-mode="peel"] .reasonContent h3,.deckGrid[data-deck-mode="peel"] .reasonContent p,.deckGrid[data-deck-mode="deal"] .reasonNumber,.deckGrid[data-deck-mode="peel"] .reasonNumber{animation:none!important;}
 @media(prefers-reduced-motion:reduce){
- .deckTrack{padding-bottom:0!important;}
+ .deckTrack::after{height:0!important;}
  .deckStage{position:relative!important;}
  .deckGrid{transform:none!important;}
  .deckGrid .reasonCard{transform:none!important;opacity:1!important;}

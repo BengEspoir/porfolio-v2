@@ -14,6 +14,7 @@ test("desktop laptop-height deck deals four independent cards and settles",async
  for(let i=1;i<=4;i++){
   await page.evaluate(i=>{const el=document.querySelector('[data-component="reason-deck"]') as HTMLElement;const interval=Math.min(225,Math.max(120,innerHeight*.215));window.scrollBy(0,el.getBoundingClientRect().top-104+interval*i+3);},i);
   await expect(deck).toHaveAttribute("data-deck-step",String(i));
+  if(i<4){const stage=deck.locator(":scope > div").first();await expect.poll(async()=>Math.abs((await stage.boundingBox())!.y-104)).toBeLessThan(2);}
  }
  await page.evaluate(()=>{const el=document.querySelector('[data-component="reason-deck"]') as HTMLElement;window.scrollBy(0,el.getBoundingClientRect().top-104+parseFloat(el.style.getPropertyValue("--deck-travel"))+2);});
  await expect(deck).toHaveAttribute("data-deck-fit","1.000");
