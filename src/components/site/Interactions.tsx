@@ -8,43 +8,61 @@ import s from "./site.module.css";
 /** Motion controller for scroll effects. All content has a visible, static fallback. */
 export function SiteMotion(){
  useEffect(()=>{
-  const root=document.documentElement; const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const revealEls=Array.from(document.querySelectorAll<HTMLElement>("[data-be-reveal]"));
-  let observer:IntersectionObserver|undefined;let frame=0;
-  const clear=()=>{observer?.disconnect();revealEls.forEach(el=>{el.removeAttribute("data-be-pending");el.removeAttribute("data-be-shown");});};
+  const root=document.documentElement;
+  const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const elements=Array.from(document.querySelectorAll<HTMLElement>("[data-be-reveal]"));
+  let observer:IntersectionObserver|undefined;
+  let frame=0;
+  // Never hide an element while waiting for intersection. In the previous version
+  // the clipping mask made its intersection area zero, trapping the reveal forever.
+  const reset=()=>{
+   observer?.disconnect();
+   for(const el of elements){el.removeAttribute("data-be-pending");el.removeAttribute("data-be-shown");}
+   root.removeAttribute("data-be-motion");
+  };
   const initialize=()=>{
-   clear();root.removeAttribute("data-be-motion");
+   reset();
    if(media.matches)return;
    root.setAttribute("data-be-motion","true");
-   if("IntersectionObserver" in window){
-    observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){const el=entry.target as HTMLElement;el.removeAttribute("data-be-pending");el.setAttribute("data-be-shown","true");observer?.unobserve(el);}}},{threshold:0.06,rootMargin:"0px 0px -2% 0px"});
-    revealEls.forEach(el=>{if(el.getBoundingClientRect().top>window.innerHeight*.94)el.setAttribute("data-be-pending","true");observer?.observe(el);});
-   }
+   if(!("IntersectionObserver" in window))return;
+   observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+     if(!entry.isIntersecting)continue;
+     const el=entry.target as HTMLElement;
+     // Only start a finite, non-retained entrance once it is actually visible.
+     el.dataset.beShown="true";
+     observer?.unobserve(el);
+    }
+   },{threshold:0,rootMargin:"0px 0px 0px 0px"});
+   for(const el of elements)observer.observe(el);
   };
   const update=()=>{
-   const v=media.matches?1:Math.min(1,Math.max(0,window.scrollY/(window.innerWidth<=600?66:96)));
-   root.style.setProperty("--be-hero-progress",String(v));
-   root.style.setProperty("--be-title-scale",String(.87+.13*v));
-   root.style.setProperty("--be-title-offset",(1-v)*20+"px");
-   root.style.setProperty("--be-title-ink",v<.02?"#7e8fa7":"rgb("+Math.round(126+(23-126)*v)+" "+Math.round(143+(23-143)*v)+" "+Math.round(167+(23-167)*v)+")");
-   for(const deck of document.querySelectorAll<HTMLElement>("[data-be-deck]")){
-    const r=deck.getBoundingClientRect(),width=window.innerWidth;
-    const p=media.matches?1:Math.min(1,Math.max(0,(window.innerHeight*.88-r.top)/(window.innerHeight*.68)));
-    const cards=deck.querySelectorAll<HTMLElement>("[data-be-deck-card]");
-    cards.forEach((slot,i)=>{const card=slot.firstElementChild as HTMLElement|null;if(!card)return;const b=slot.getBoundingClientRect();const local=Math.min(1,Math.max(0,(p-i*.13)/.61));const eased=1-Math.pow(1-local,3);const rest=1-eased;
-     const x=width<=600?0:(r.left+r.width/2-b.left-b.width/2)*rest;
-     const y=width<=600?0:(r.top+Math.min(r.height/2,250)-b.top-b.height/2)*rest;
-     card.style.setProperty("--deck-x",x+"px");card.style.setProperty("--deck-y",y+"px");card.style.setProperty("--deck-r",(width<=600?0:(i%2===0?-1:1)*(3+i)*rest)+"deg");});
-   }
+   const raw=media.matches?1:Math.min(1,Math.max(0,window.scrollY/(window.innerWidth<=600?66:96)));
+   const p=raw*raw*(3-2*raw);
+   root.style.setProperty("--be-hero-progress",String(p));
+   root.style.setProperty("--be-title-scale",String(.87+.13*p));
+   root.style.setProperty("--be-title-offset",(1-p)*20+"px");
+   root.style.setProperty("--be-title-ink","rgb("+Math.round(126+(23-126)*p)+" "+Math.round(143+(23-143)*p)+" "+Math.round(167+(23-167)*p)+")");
+   // The deck is deliberately left in its readable grid until the separate
+   // sticky-deck review is complete. Never overlap cards outside their section.
    for(const line of document.querySelectorAll<HTMLElement>("[data-be-timeline]")){
     const r=line.getBoundingClientRect();
-    const p=media.matches?1:Math.min(1,Math.max(0,(window.innerHeight*.67-r.top)/Math.max(1,r.height)));
-    line.style.setProperty("--timeline-progress",String(p));
+    const progress=media.matches?1:Math.min(1,Math.max(0,(window.innerHeight*.8-r.top)/Math.max(1,r.height)));
+    line.style.setProperty("--timeline-progress",String(progress));
    }
   };
-  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update);};
-  const preference=()=>{initialize();schedule();};initialize();schedule();window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});media.addEventListener("change",preference);
-  return()=>{clear();root.removeAttribute("data-be-motion");root.style.setProperty("--be-hero-progress","1");root.style.setProperty("--be-title-scale","1");root.style.setProperty("--be-title-offset","0px");root.style.removeProperty("--be-title-ink");cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);media.removeEventListener("change",preference);};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
+  const preference=()=>{initialize();schedule();};
+  initialize();schedule();
+  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("resize",schedule,{passive:true});
+  media.addEventListener("change",preference);
+  return()=>{
+   reset();cancelAnimationFrame(frame);
+   for(const key of ["--be-hero-progress","--be-title-scale","--be-title-offset","--be-title-ink"])root.style.removeProperty(key);
+   window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);
+   media.removeEventListener("change",preference);
+  };
  },[]);
  return null;
 }
@@ -83,7 +101,14 @@ export function Faq(){
 }
 export function AskEspoir(){
  const [visible,setVisible]=useState(false);const [open,setOpen]=useState(false);const dialog=useRef<HTMLDialogElement>(null);const trigger=useRef<HTMLButtonElement>(null);const [answer,setAnswer]=useState<string|null>(null);
- useEffect(()=>{const el=document.getElementById("shipped");if(!el||!("IntersectionObserver" in window))return;const obs=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){setVisible(true);obs.disconnect();}},{rootMargin:"0px 0px -23% 0px"});obs.observe(el);return()=>obs.disconnect();},[]);
+ useEffect(()=>{
+  const el=document.getElementById("shipped");if(!el)return;
+  let frame=0;let shown=false;
+  const check=()=>{frame=0;if(!shown&&el.getBoundingClientRect().top<=window.innerHeight*.77){shown=true;setVisible(true);}};
+  const schedule=()=>{if(!frame&&!shown)frame=requestAnimationFrame(check);};
+  schedule();window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);};
+ },[]);
  useEffect(()=>{const d=dialog.current;if(!d)return;if(open&&!d.open)d.showModal();if(!open&&d.open)d.close();},[open]);
  const questions=[{q:"What roles are you interested in?",a:recruiterFaq[1].a},{q:"What have you built from scratch?",a:recruiterFaq[2].a},{q:"Are you open to remote work?",a:recruiterFaq[9].a}];
  return <>
