@@ -1,5 +1,6 @@
 import {SourceIcon} from "@/components/ui/SourceIcon";
 import {ReasonDeck} from "@/components/ui/ReasonDeck";
+import {ServiceCard} from "@/components/ui/ServiceCard";
 import type {ReasonCardProps} from "@/components/ui/ReasonCard";
 import {MotionToggle} from "./MotionEnhancements";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export function Experience(){
  return <section className={s.section} id="experience"><SectionHeading title="Experience"/><div className={s.timeline} data-be-timeline>{experience.map(e=><article className={s.timelineRow} key={e.name} data-be-experience><time>{e.date}</time><span className={s.timelineDot} aria-hidden="true"/><div><h3>{e.name}</h3><p className={s.role}>{e.role}</p><p>{e.copy}</p></div></article>)}</div><div className={s.quickFacts} data-be-reveal><strong>Quick facts</strong><span><Icon name="location"/>Yaoundé, Cameroon · WAT (UTC+1)</span><span>3+ years in design</span><span>Open to roles, contracts and collaborations</span></div></section>;
 }
 export function Expertise(){
- return <section className={s.section} id="expertise"><SectionHeading title="How I can help"/><div className={s.serviceGrid}>{services.map(p=><article className={s.serviceCard} data-be-reveal key={p.key}><div className={s.serviceArt}><Artwork name={"glass-"+p.key+".webp"}/></div><div className={s.serviceSheets} aria-hidden="true"><i/><i/></div><div className={s.serviceContent}><span className={s.serviceIcon}><Icon name={p.key+"-icon"}/></span><h3 data-be-reveal>{p.title}</h3><p data-be-reveal>{p.copy}</p><div data-be-reveal><Action href="/#contact">{p.action}</Action></div></div></article>)}</div><div className={s.consultation} data-be-reveal><Action href="/#contact" blue>Request a consultation</Action></div></section>;
+ return <section className={s.section} id="expertise"><SectionHeading title="How I can help"/><div className={s.serviceGrid}>{services.map(p=><ServiceCard key={p.key} service={p}/>)}</div><div className={s.consultation} data-be-reveal><Action href="/#contact" blue>Request a consultation</Action></div></section>;
 }
 export {TestimonialRail};
 export function Shipped(){

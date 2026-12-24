@@ -1,0 +1,10 @@
+# Homepage motion V5 — breathing room and layered interactions
+
+Owner review: 22:35 screen recording. Existing design and signature reason-deck animation remain intact.
+
+- Desktop portrait-to-metrics margin expands to 104–144px, then 92–124px before trust strip, plus padding and a longer transition to the ribbon. Tablet and phone spacing is tuned separately; no scroll hijacking. Count-up increases to 2050ms. The trust strip now unfolds over 46% of the viewport rather than 30%.
+- Reusable service card: original art, two translucent sheets and native white front content are separate. Hover raises the shell by 4px, back/middle/front sheets by 15/10/5px, and scales only the background artwork. Keyboard focus has equivalent modest feedback; motion preferences disable it.
+- Continuous testimonial loop at 26 CSS px/s desktop, 16 CSS px/s mobile, much slower than the ribbon. Cyclic copies are aria-hidden. Hover, focus, hidden tabs, offscreen state and reduced-motion preference stop autoplay; dots choose a quote and pause for reading. No arrows or per-section play/pause button. Existing global footer Reduce motion control remains. The current data contains three distinct testimonial records; the source export has a duplicated quote across identities. No fourth testimonial was fabricated.
+- Ask Espoir: actual exported source node I1038037678:7411;1038037678:7409 is an IMAGE fill, and its source PNG is 320×320. No original vector eye paths are present in this export. Reconstructed the flat illustration from its sampled colors and contour geometry, with separately animated pupils and blink. This is a source-based vector approximation, not the missing original SVG. Review at its rendered size, and replace with original SVG if supplied.
+- Framer Academy hover/component effects inform modest transform-only layered feedback; W3C carousel guidance informs pause and keyboard controls. Design decisions: exact breathing-space amounts, scroll speeds, hover offsets and pupil timing are candidates for owner review.
+- No new binary upload needed. No backend, production merge or deployment promotion.

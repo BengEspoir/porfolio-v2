@@ -1,7 +1,8 @@
 "use client";
-import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {recruiterFaq,testimonials} from "@/content/home";
+import {recruiterFaq} from "@/content/home";
+import {AskAvatar} from "@/components/ui/AskAvatar";
 import {Artwork,Icon} from "./Visuals";
 import s from "./site.module.css";
 import {createDirectionalReveal} from "@/components/motion/directionalReveal";
@@ -83,60 +84,8 @@ export function ServicesRibbon(){
   <div className={s.ribbonTrack}><div className={s.ribbonLoop}>{[0,1].map(n=><div key={n} className={s.ribbonSet} aria-hidden={n===1?true:undefined}>{terms.map(t=><span key={t}>{t}<i aria-hidden="true"/></span>)}</div>)}</div></div>
  </section>;
 }
-export function TestimonialRail(){
- const rail=useRef<HTMLDivElement>(null);
- const [inView,setInView]=useState(false),[hover,setHover]=useState(false),[focus,setFocus]=useState(false);
- const drag=useRef<{id:number;x:number;left:number;active:boolean}|null>(null);
- useEffect(()=>{const el=rail.current;if(!el)return;if(!("IntersectionObserver" in window)){setInView(true);return;}const o=new IntersectionObserver(es=>setInView(es.some(e=>e.isIntersecting)),{threshold:.1});o.observe(el);return()=>o.disconnect()},[]);
- function step(direction:number){
-  const el=rail.current;if(!el)return;
-  const first=el.firstElementChild as HTMLElement|null;if(!first)return;
-  const gap=parseFloat(getComputedStyle(el).columnGap)||0,w=first.offsetWidth+gap,max=el.scrollWidth-el.clientWidth;
-  const next=direction>0&&el.scrollLeft>=max-4?0:direction<0&&el.scrollLeft<4?max:Math.max(0,Math.min(max,el.scrollLeft+w*direction));
-  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.beMotionPaused==="true";
-  el.scrollTo({left:next,behavior:reduced?"instant":"smooth"});
- }
- useEffect(()=>{
-  if(!inView||hover||focus)return;
-  const id=window.setInterval(()=>{
-   if(document.hidden||drag.current||document.documentElement.dataset.beMotionPaused==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-   const el=rail.current,first=el?.firstElementChild as HTMLElement|null;if(!el||!first)return;
-   const gap=parseFloat(getComputedStyle(el).columnGap)||0,max=el.scrollWidth-el.clientWidth;
-   el.scrollTo({left:el.scrollLeft>=max-4?0:Math.min(max,el.scrollLeft+first.offsetWidth+gap),behavior:"smooth"});
-  },12000);return()=>window.clearInterval(id);
- },[inView,hover,focus]);
- function down(e:ReactPointerEvent<HTMLDivElement>){
-  if(e.pointerType!=="mouse"||e.button!==0)return;
-  drag.current={id:e.pointerId,x:e.clientX,left:e.currentTarget.scrollLeft,active:false};
-  e.currentTarget.setPointerCapture(e.pointerId);
- }
- function move(e:ReactPointerEvent<HTMLDivElement>){
-  const d=drag.current;if(!d||d.id!==e.pointerId)return;
-  const dx=e.clientX-d.x;
-  if(Math.abs(dx)>5)d.active=true;
-  if(d.active){e.currentTarget.dataset.dragging="true";e.currentTarget.scrollLeft=d.left-dx;e.preventDefault();}
- }
- function up(e:ReactPointerEvent<HTMLDivElement>){
-  const d=drag.current;if(!d||d.id!==e.pointerId)return;
-  drag.current=null;delete e.currentTarget.dataset.dragging;
-  if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
- }
- return <section className={s.testimonials} id="testimonials">
-  <div className={s.testimonialBg}><Artwork name="testimonials-background.webp"/></div>
-  <h2 data-be-reveal>Testimonies that speak my results</h2>
-  <div ref={rail} className={s.testimonialRail} onPointerEnter={()=>setHover(true)} onPointerLeave={()=>setHover(false)}
-   onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}
-   onFocusCapture={()=>setFocus(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}
-   onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1);}}}
-   tabIndex={0} role="region" aria-label="Testimonials. Drag or swipe horizontally, or use the left and right arrow keys.">
-   {testimonials.map(t=><article key={t.name} className={s.testimonial}>
-    <div className={s.testimonialPerson}><div className={s.testimonialAvatar}><Artwork name={t.portrait+".webp"}/></div><div><strong>{t.name}</strong><span>{t.role}</span></div></div>
-    <div className={s.rating} aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span> 5.0</div>
-    <blockquote>“{t.quote}”</blockquote>
-   </article>)}
-  </div>
- </section>;
-}
+export {TestimonialRail} from "@/components/ui/TestimonialRail";
+
 export function Faq(){
  const [more,setMore]=useState(false);
  return <div className={s.faqList}><div className={s.faqTabs}><span>Recruiters</span></div>
@@ -157,7 +106,7 @@ export function AskEspoir(){
  useEffect(()=>{const d=dialog.current;if(!d)return;if(open&&!d.open)d.showModal();if(!open&&d.open)d.close();},[open]);
  const questions=[{q:"What roles are you interested in?",a:recruiterFaq[1].a},{q:"What have you built from scratch?",a:recruiterFaq[2].a},{q:"Are you open to remote work?",a:recruiterFaq[9].a}];
  return <>
-  <button type="button" ref={trigger} className={[s.askTrigger,visible?s.askVisible:""].join(" ")} aria-expanded={open} onClick={()=>{setOpen(true);setAnswer(null)}}><span className={s.askAvatar}><Artwork name="ask-avatar.webp"/></span>Ask Espoir</button>
+  <button type="button" ref={trigger} className={[s.askTrigger,visible?s.askVisible:""].join(" ")} aria-expanded={open} onClick={()=>{setOpen(true);setAnswer(null)}}><span className={s.askAvatar}><AskAvatar/></span>Ask Espoir</button>
   <dialog className={s.askDialog} ref={dialog} onClose={()=>{setOpen(false);trigger.current?.focus()}}><div className={s.askDialogHeader}><strong>Ask Espoir</strong><button type="button" onClick={()=>setOpen(false)} aria-label="Close Ask Espoir">×</button></div><p>What would you like to know about my work?</p>{questions.map(item=><button type="button" className={s.askQuestion} key={item.q} onClick={()=>setAnswer(item.a)}>{item.q}</button>)}{answer&&<p className={s.askAnswer} aria-live="polite">{answer}</p>}<Link href="/#contact" onClick={()=>setOpen(false)}>Let’s get in touch</Link></dialog>
  </>;
 }

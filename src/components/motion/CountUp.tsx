@@ -7,7 +7,7 @@ type Props={value:number;suffix?:string;duration?:number};
 
 /** Visible in-view zero-to-value count. SSR and screen readers always get the
  * real final value; no inaccessible live announcements of intermediate digits. */
-export function CountUp({value,suffix="",duration=1600}:Props){
+export function CountUp({value,suffix="",duration=2050}:Props){
  const host=useRef<HTMLSpanElement>(null);
  const number=useRef<HTMLSpanElement>(null);
  useEffect(()=>{
@@ -41,7 +41,7 @@ export function CountUp({value,suffix="",duration=1600}:Props){
    if(reduced()){settle();return;}
    const r=el!.getBoundingClientRect();
    if(r.bottom<=0){settle();return;}
-   if(r.top<window.innerHeight*.92&&r.bottom>0)start();
+   if(r.top<window.innerHeight*.90&&r.bottom>0)start();
    else text!.textContent="0";
   }
   function preference(){if(reduced())settle();}

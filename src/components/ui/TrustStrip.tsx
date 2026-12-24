@@ -17,7 +17,7 @@ export function TrustStrip(){
   function update(){
    const box=el!.getBoundingClientRect(),vh=window.innerHeight;
    const reduced=media.matches||document.documentElement.dataset.beMotionPaused==="true";
-   const raw=reduced?1:Math.max(0,Math.min(1,(vh*.98-box.top)/(vh*.30)));
+   const raw=reduced?1:Math.max(0,Math.min(1,(vh*.99-box.top)/(vh*.46)));
    const p=raw*raw*(3-2*raw);
    const centre=middle.offsetLeft+middle.offsetWidth/2;
    left.style.setProperty("--trust-x",(centre-left.offsetLeft-left.offsetWidth/2)*(1-p)+"px");

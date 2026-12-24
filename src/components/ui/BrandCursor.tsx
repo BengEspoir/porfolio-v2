@@ -62,13 +62,11 @@ export function BrandCursor(){
    if(!last||!fine.matches||reduced.matches||root.dataset.beMotionPaused==="true"){clear();return;}
    const node=document.elementFromPoint(last.x,last.y);if(!node){clear();return;}
    const explicit=node.closest<HTMLElement>("[data-be-cursor]")?.dataset.beCursor;
-   const rail=node.closest<HTMLElement>('[role="region"][aria-label^="Testimonials. Drag"]');
    let kind:string,tone:Tone="ink",cursor:string;
    if(node.closest("button:disabled,input:disabled,[aria-disabled='true']"))kind="not-allowed";
    else if(node.closest("input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable='true']"))kind="text";
    else if(node.closest("select"))kind="default";
    else if(explicit&&["zoom-in","zoom-out","grab","grabbing","ew-resize","ns-resize","text","not-allowed"].includes(explicit))kind=explicit;
-   else if(rail)kind=rail.dataset.dragging==="true"?"grabbing":"grab";
    else kind=node.closest("a[href],button,summary,[role='button'],[role='link'],input[type=checkbox],input[type=radio]")?"hand":"dot";
    if(kind==="hand"||kind==="dot"){tone=toneFor(node,kind==="hand");cursor=glyphs[tone+"-"+kind];}
    else cursor=kind;

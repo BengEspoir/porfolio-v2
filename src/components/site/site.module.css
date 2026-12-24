@@ -249,7 +249,7 @@
 :global(html[data-be-motion]) .snowflake{animation:beSnow 9s ease-in-out infinite;}
 /* Availability ring is now owned by TrustStrip. */
 /* The availability label never rotates or swings. */
-:global(html[data-be-motion]) .askVisible .askAvatar{animation:beAvatar 7s ease-in-out infinite;}
+/* Avatar expression belongs to independent vector eyes. */
 :global(html[data-be-motion]) .project:global([data-be-shown="true"]) .devices{animation:beDevice 720ms 80ms cubic-bezier(.22,1,.36,1) backwards;}
 :global(html[data-be-motion]) .project:global([data-be-shown="true"]) .projectGlass{animation:bePanel 650ms 180ms cubic-bezier(.22,1,.36,1) backwards;}
 :global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceContent{animation:bePanel 650ms 120ms cubic-bezier(.22,1,.36,1) backwards;}
@@ -557,3 +557,60 @@
 .galleryZoomImage[data-zoomed="true"] img{width:100%;height:auto;max-height:none;max-width:none;}
 .galleryHint{margin:10px 4px 0;font-size:12px;color:var(--be-muted);}
 @media(max-width:600px){.galleryDialog{padding:10px;border-radius:16px;}.galleryImageButton.caseMobile{width:62%;}.galleryHeader strong{font-size:14px;}}
+
+/* V5 — breathing room is intentional, not a change of the Figma compositions. */
+.hero{padding-top:clamp(57.6px,5.1vw,76px);}
+.metricMount{margin-top:clamp(104px,9vw,144px);padding-block:16px 22px;}
+.trust{margin-top:clamp(92px,7.6vw,124px);padding-block:16px 18px;min-height:82px;}
+.ribbon{margin-top:clamp(110px,8.5vw,140px);}
+@media(max-width:1000px){.hero{padding-top:48px;}.metricMount{margin-top:84px;padding-block:10px 16px;}.trust{margin-top:82px;padding-block:12px;}.ribbon{margin-top:88px;}}
+@media(max-width:600px){.hero{padding-top:44px;}.metricMount{margin-top:64px;padding-block:8px 12px;}.trust{margin-top:66px;padding-block:10px;}.ribbon{margin-top:68px;}}
+@media(max-width:350px){.metricMount{margin-top:56px;}.trust{margin-top:56px;}.ribbon{margin-top:56px;}}
+/* Service-card depth: separate translucent sheets and front content. */
+.serviceCard{transition:transform 420ms cubic-bezier(.22,1,.36,1),box-shadow 420ms cubic-bezier(.22,1,.36,1);}
+.serviceArt{transition:transform 680ms cubic-bezier(.22,1,.36,1);}
+.serviceSheets i{transform-origin:bottom center;transition:transform 480ms cubic-bezier(.22,1,.36,1),background-color 480ms;}
+.serviceSheets i:nth-child(2){transition-duration:420ms;}
+.serviceContent{position:relative;transform-origin:bottom center;transition:transform 400ms cubic-bezier(.22,1,.36,1);}
+.serviceContent::after{content:"";position:absolute;inset:auto 0 -22px;height:22px;background:white;pointer-events:none;}
+.serviceCard:hover .serviceArt{transform:none;}
+@media(hover:hover) and (pointer:fine){
+ .serviceCard:hover{transform:translateY(-4px) scale(1.008);box-shadow:0 22px 42px rgb(23 23 23/.12);}
+ .serviceCard:hover .serviceArt{transform:translateY(-4px) scale(1.035);}
+ .serviceCard:hover .serviceSheets i:first-child{transform:translateY(-15px) scaleX(.985);background-color:#ffffff8c;}
+ .serviceCard:hover .serviceSheets i:nth-child(2){transform:translateY(-10px) scaleX(.992);background-color:#ffffffb5;}
+ .serviceCard:hover .serviceContent{transform:translateY(-5px);}
+}
+.serviceCard:focus-within{transform:translateY(-3px);box-shadow:0 18px 36px rgb(23 23 23/.10);}
+.serviceCard:focus-within .serviceSheets i:first-child{transform:translateY(-12px);}
+.serviceCard:focus-within .serviceSheets i:nth-child(2){transform:translateY(-8px);}
+.serviceCard:focus-within .serviceContent{transform:translateY(-4px);}
+:global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceSheets i:first-child{animation:beSheetArrive 750ms 80ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .serviceCard:global([data-be-shown="true"]) .serviceSheets i:nth-child(2){animation:beSheetArrive 700ms 140ms cubic-bezier(.22,1,.36,1) backwards;}
+@keyframes beSheetArrive{from{translate:0 26px;opacity:.35;}to{translate:0 0;opacity:1;}}
+@media(prefers-reduced-motion:reduce){
+ .serviceCard,.serviceCard:hover,.serviceCard:focus-within,.serviceCard .serviceArt,.serviceCard .serviceSheets i,.serviceCard .serviceContent{transform:none!important;transition:none!important;}
+}
+:global(html[data-be-motion-paused="true"]) .serviceCard,:global(html[data-be-motion-paused="true"]) .serviceCard .serviceArt,:global(html[data-be-motion-paused="true"]) .serviceCard .serviceSheets i,:global(html[data-be-motion-paused="true"]) .serviceCard .serviceContent{transform:none!important;}
+/* Continuous testimonial loop and real selectable pagination. */
+.testimonialRail{--quote-width:min(784px,78vw);position:relative;padding-inline:max(0px,calc((100% - var(--quote-width))/2));cursor:auto;scroll-behavior:auto;}
+.testimonialRail .testimonial{flex-basis:var(--quote-width);}
+.testimonialRail [data-quote-set="before"],.testimonialRail [data-quote-set="after"]{display:none;}
+.testimonialRail[data-quote-loop="true"]{scroll-snap-type:none;}
+.testimonialRail[data-quote-loop="true"] [data-quote-set="before"],.testimonialRail[data-quote-loop="true"] [data-quote-set="after"]{display:block;}
+.testimonialPagination{display:flex;justify-content:center;align-items:center;gap:2px;min-height:44px;}
+.testimonialPagination button{width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;border-radius:999px;}
+.testimonialPagination button span{display:block;width:8px;height:8px;background:#ffffff67;border-radius:999px;transition:width 260ms cubic-bezier(.22,1,.36,1),background-color 260ms;}
+.testimonialPagination button[data-active="true"] span{width:24px;background:#fff;}
+.testimonialPagination button:hover span{background:white;}
+.testimonialPagination button:focus-visible{outline:2px solid #fff;outline-offset:1px;}
+.testimonialRail img{pointer-events:none;}
+@media(max-width:600px){.testimonialRail{--quote-width:89.7vw;}.testimonials{gap:28px;}}
+/* Source-image-based vector reconstruction, with stationary body and face. */
+.avatarVector{width:100%;height:100%;display:block;}
+.avatarEyes,.avatarGaze{transform-box:fill-box;transform-origin:center;}
+:global(html[data-be-motion]) .askVisible .avatarEyes{animation:beEyeBlink 6.4s ease-in-out infinite;}
+:global(html[data-be-motion]) .askVisible .avatarGaze{animation:beEyeLook 8.4s ease-in-out infinite;}
+@keyframes beEyeBlink{0%,43%,49%,100%{scale:1 1;}46%{scale:1 .08;}}
+@keyframes beEyeLook{0%,12%,90%,100%{translate:0 0;}20%,33%{translate:-4px 1px;}44%,58%{translate:4px -1px;}72%,80%{translate:0 2px;}}
+@media(prefers-reduced-motion:reduce){.avatarEyes,.avatarGaze{animation:none!important;}}
