@@ -173,3 +173,41 @@
 @media(prefers-reduced-motion:reduce){
  .sourceNav,.sourceNav *,.glassCTA,.glassCTA *,.actionButton,.actionButton *,.portraitComposition,.portraitComposition *,.metric,.metric *,.reasonCard,.reasonCard *,.featuredCard,.featuredCard *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
 }
+
+/* Inline source vectors. Transparent canvas, individually animatable leaves. */
+.laurelVector{width:100%;height:100%;display:block;color:var(--be-brand);overflow:visible;}
+:global(html[data-be-motion]) .metric:global([data-be-shown="true"]) .laurel{animation:none;}
+:global(html[data-be-motion]) .metric:global([data-be-shown="true"]) .laurelStem{animation:drawLaurel 780ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .metric:global([data-be-shown="true"]) .laurelLeaf{transform-box:fill-box;transform-origin:center;animation:leafUnveil 480ms calc(110ms + var(--leaf-delay,0ms)) cubic-bezier(.22,1,.36,1) backwards;}
+@keyframes drawLaurel{from{stroke-dasharray:1;stroke-dashoffset:1;}to{stroke-dasharray:1;stroke-dashoffset:0;}}
+@keyframes leafUnveil{from{opacity:.05;scale:.55;}to{opacity:1;scale:1;}}
+/* Glass is a real content surface; screenshots live exclusively in projectArtwork. */
+.projectOverlay{box-shadow:0 12px 36px rgb(17 39 40/.16);}
+.projectOpen{place-items:center;}
+.projectOpen svg{display:block;width:24px;height:24px;margin:0;}
+.projectArtwork::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+:global(html[data-be-motion]) .featuredCard:global([data-be-shown="true"]) .projectOverlay{animation:beGlassLand 740ms 140ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .featuredCard:global([data-be-shown="true"]) .projectLabel{animation:beCardText 620ms 250ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .featuredCard:global([data-be-shown="true"]) .projectOverlay h3{animation:beCardText 680ms 300ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .featuredCard:global([data-be-shown="true"]) .projectSummary{animation:beCardText 720ms 350ms cubic-bezier(.22,1,.36,1) backwards;}
+:global(html[data-be-motion]) .featuredCard:global([data-be-shown="true"]) .projectOpen{animation:beArrowArrive 520ms 220ms cubic-bezier(.22,1,.36,1) backwards;}
+@keyframes beGlassLand{from{opacity:.08;translate:0 26px;scale:.986;}to{opacity:1;translate:0 0;scale:1;}}
+@keyframes beCardText{from{opacity:.12;translate:0 10px;clip-path:inset(0 0 80% 0);}to{opacity:1;translate:0 0;clip-path:inset(0);}}
+@keyframes beArrowArrive{from{opacity:.2;scale:.76;rotate:-8deg;}to{opacity:1;scale:1;rotate:0deg;}}
+/* The same card masters are used in the review grid and homepage deck. */
+.deckTrack{position:relative;min-width:0;padding-bottom:var(--deck-travel,0px);}
+.deckStage{position:relative;isolation:isolate;}
+.deckSlot{position:relative;min-width:0;}
+.deckTrack[data-deck-mode="deal"] .deckStage,.deckTrack[data-deck-mode="peel"] .deckStage{position:sticky;top:var(--deck-top,98px);}
+.deckStage[data-deck-mode="peel"]{grid-template-columns:1fr;gap:0;}
+.deckStage[data-deck-mode="peel"] .deckSlot{grid-area:1/1;}
+.deckStage[data-deck-mode="peel"] .deckSlot>.reasonCard{height:100%;}
+.deckStage[data-deck-mode="deal"] .reasonCard,.deckStage[data-deck-mode="peel"] .reasonCard,.deckStage[data-deck-mode="flow"] .reasonCard{transform:translate(var(--deal-x,0px),var(--deal-y,0px)) rotate(var(--deal-r,0deg)) scale(var(--deal-scale,1));opacity:var(--deal-opacity,1);transform-origin:center;animation:none!important;}
+.deckStage .reasonContent{opacity:var(--deal-copy,1);translate:0 calc((1 - var(--deal-copy,1))*12px);}
+.deckStage[data-deck-mode="deal"] .reasonContent h3,.deckStage[data-deck-mode="deal"] .reasonContent p,.deckStage[data-deck-mode="peel"] .reasonContent h3,.deckStage[data-deck-mode="peel"] .reasonContent p{animation:none!important;}
+@media(prefers-reduced-motion:reduce){
+ .deckTrack{padding-bottom:0!important;}
+ .deckStage{position:relative!important;}
+ .deckStage .reasonCard{transform:none!important;opacity:1!important;}
+ .deckStage .reasonContent{opacity:1!important;translate:none!important;}
+}

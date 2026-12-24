@@ -2,8 +2,11 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import s from "./site.module.css";
+import {SourceIcon,type IconName} from "@/components/ui/SourceIcon";
+import {ActionButton} from "@/components/ui/ActionButton";
 
 export function Icon({name,className}:{name:string;className?:string}){
+ if(["location","engineering-icon","arrow-stack","arrow-right","arrow-down","arrow-up","menu-open","menu-closed"].includes(name))return <SourceIcon name={name as IconName} className={className}/>;
  return <span aria-hidden="true" className={[s.icon,className].filter(Boolean).join(" ")} style={{"--icon-url":"url('/media/"+name+".svg')"} as CSSProperties}/>;
 }
 export function Wordmark(){
@@ -13,7 +16,7 @@ export function Wordmark(){
  </Link>;
 }
 export function Action({href,children,blue=false}:{href:string;children:ReactNode;blue?:boolean}){
- return <Link href={href} className={[s.action,blue?s.actionBlue:""].join(" ")}>{children}<span className={s.actionIcon}><Icon name="arrow-right"/></span></Link>;
+ return <ActionButton href={href} variant={blue?"blue":"light"}>{children}</ActionButton>;
 }
 export function SectionHeading({title,action,href}:{title:string;action?:string;href?:string}){
  return <div className={s.sectionHeading}><h2 data-be-reveal>{title}</h2>{action&&href&&<div data-be-reveal><Action href={href}>{action}</Action></div>}</div>;

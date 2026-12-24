@@ -1,20 +1,9 @@
-import Link from "next/link";
 import type {FeaturedProject} from "@/content/home";
-import {Artwork,Icon} from "./Visuals";
-import s from "./site.module.css";
+import {FeaturedProjectCard} from "@/components/ui/FeaturedProjectCard";
 
-export function ProjectCard({project}:{project:FeaturedProject}){
- return <Link href={"/work/"+project.slug} className={[s.project,s[project.tone]].join(" ")} data-be-reveal aria-label={"Read "+project.title+" case study"}>
-  <div className={s.orbits} aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{width:(10+i*13)+"%"}}/>)}</div>
-  <div className={s.devices}>
-   <div className={s.desktopDevice}><Artwork name={project.asset+"-desktop.webp"} alt={project.title+" desktop interface"}/></div>
-   {project.asset==="agriculnet"&&<div className={s.extraDevice}><Artwork name="agriculnet-extra.webp" alt=""/></div>}
-   <div className={s.phoneDevice}><Artwork name={project.asset+"-phone.webp"} alt={project.title+" mobile interface"}/></div>
-   <div className={s.secondDevice}><Artwork name={project.asset+"-secondary.webp"} alt=""/></div>
-  </div>
-  <div className={s.projectGlass}>
-   <p className={s.projectCategory}>{project.category}</p><h3>{project.title}</h3><p className={s.projectCopy}>{project.summary}</p>
-  </div>
-  <span className={s.openProject}><Icon name="arrow-stack"/></span>
- </Link>;
+/** Data adapter only. All homepage, work and review cards share the same
+ * rendered component, with independent artwork, text and glass layers. */
+export function ProjectCard({project:p}:{project:FeaturedProject}){
+ return <FeaturedProjectCard href={"/work/"+p.slug} title={p.title} category={p.category} summary={p.summary} theme={p.tone}
+  artwork={{desktop:"/media/"+p.asset+"-desktop.webp",phone:"/media/"+p.asset+"-phone.webp",secondary:"/media/"+p.asset+"-secondary.webp",extra:p.asset==="agriculnet"?"/media/agriculnet-extra.webp":undefined}}/>;
 }

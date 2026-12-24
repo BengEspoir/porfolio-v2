@@ -1,60 +1,59 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import {useEffect,useRef} from "react";
 import styles from "./motion.module.css";
 
-type Props = { value: number; suffix?: string; duration?: number };
+type Props={value:number;suffix?:string;duration?:number};
 
-/** One-shot visual number animation; assistive technology always reads the final value. */
-export function CountUp({ value, suffix = "", duration = 1000 }: Props) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !Number.isSafeInteger(value) || value < 1 || !("IntersectionObserver" in window)) return;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const final = String(value);
-    if (media.matches) return;
-    let frame = 0;
-    let cancelled = false;
-    const settle = () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      el.textContent = final;
-    };
-    const onPreference = () => { if (media.matches) settle(); };
-    media.addEventListener("change", onPreference);
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      if (cancelled || media.matches) return;
-      const start = performance.now();
-      const step = (now: number) => {
-        if (cancelled) return;
-        const progress = Math.min(1, (now - start) / Math.max(1, duration));
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = String(1 + Math.floor((value - 1) * eased));
-        if (progress < 1) frame = requestAnimationFrame(step);
-        else el.textContent = final;
-      };
-      el.textContent = "1";
-      frame = requestAnimationFrame(step);
-    }, { threshold: 0.25 });
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", onPreference);
-      settle();
-    };
-  }, [value, duration]);
-
-  return (
-    <span className={styles.metric}>
-      <span className="be-sr-only">{value}{suffix}</span>
-      <span aria-hidden="true" className={styles.metricVisual}>
-        <span className={styles.metricSizer}>{value}</span>
-        <span ref={ref} className={styles.metricNumber}>{value}</span>
-      </span>
-      <span aria-hidden="true">{suffix}</span>
-    </span>
-  );
+/** Visible in-view zero-to-value count. SSR and screen readers always get the
+ * real final value; no inaccessible live announcements of intermediate digits. */
+export function CountUp({value,suffix="",duration=1600}:Props){
+ const host=useRef<HTMLSpanElement>(null);
+ const number=useRef<HTMLSpanElement>(null);
+ useEffect(()=>{
+  const el=host.current, text=number.current;
+  if(!el||!text||!Number.isSafeInteger(value)||value<1)return;
+  const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let frame=0,started=false,done=false;
+  const final=String(value);
+  const reduced=()=>media.matches||document.documentElement.dataset.beMotionPaused==="true";
+  function settle(){
+   done=true;cancelAnimationFrame(frame);text!.textContent=final;
+  }
+  function start(){
+   if(started||done)return;
+   if(reduced()){settle();return;}
+   started=true;text!.textContent="0";el!.dataset.countState="running";
+   const t0=performance.now();
+   function tick(now:number){
+    if(done)return;
+    if(reduced()){settle();return;}
+    // Linear steps make 0,1,2,3 perceptible, with a short initial hold.
+    const p=Math.min(1,Math.max(0,(now-t0-120)/Math.max(1,duration-120)));
+    text!.textContent=String(Math.min(value,Math.floor(value*p)));
+    if(p<1)frame=requestAnimationFrame(tick);
+    else{settle();el!.dataset.countState="complete";}
+   }
+   frame=requestAnimationFrame(tick);
+  }
+  function check(){
+   if(done||started)return;
+   if(reduced()){settle();return;}
+   const r=el!.getBoundingClientRect();
+   if(r.bottom<=0){settle();return;}
+   if(r.top<window.innerHeight*.92&&r.bottom>0)start();
+   else text!.textContent="0";
+  }
+  function preference(){if(reduced())settle();}
+  check();
+  window.addEventListener("scroll",check,{passive:true});window.addEventListener("resize",check,{passive:true});
+  media.addEventListener("change",preference);window.addEventListener("be-motion-preference",preference);
+  return()=>{settle();window.removeEventListener("scroll",check);window.removeEventListener("resize",check);media.removeEventListener("change",preference);window.removeEventListener("be-motion-preference",preference);el.removeAttribute("data-count-state");};
+ },[value,duration]);
+ return <span className={styles.metric} ref={host} data-component="count-up" data-final={value}>
+  <span className="be-sr-only">{value}{suffix}</span>
+  <span aria-hidden="true" className={styles.metricVisual}>
+   <span className={styles.metricSizer}>{value}</span><span ref={number} className={styles.metricNumber} data-count-number>{value}</span>
+  </span><span aria-hidden="true">{suffix}</span>
+ </span>;
 }
