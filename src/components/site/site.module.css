@@ -677,7 +677,19 @@
 .caseActions{display:flex;gap:14px;flex-wrap:wrap;}
 
 .navShell{position:relative;width:var(--container);max-width:1238.4px;margin-inline:auto;isolation:isolate;}.navShell .nav{width:100%;margin-inline:0;z-index:2;}.navShell .winterOrnaments{top:calc(100% - 13px);right:18px;z-index:1;}@media(max-width:600px){.navShell .winterOrnaments{top:calc(100% - 8px);right:12px;}}
-.heroSideLeft .typedCopy .typedText,.heroSideLeft .typedCopy .typedLine{display:block;}.heroSideLeft .typedCopy .typedWord,.heroSideLeft .typedCopy .typedChar{display:inline-block;}.heroSideLeft .typedCopy .typedWord{white-space:nowrap;}:global(html[data-be-motion]) .heroSideLeft .typedCopy .typedChar{animation:beTypeCharacter 360ms var(--be-char-delay) cubic-bezier(.22,1,.36,1) backwards;}@keyframes beTypeCharacter{from{opacity:0;color:#8a9bb4;translate:0 4px;}to{opacity:1;color:var(--be-ink);translate:0 0;}}@media(prefers-reduced-motion:reduce){.typedChar{animation:none!important;}}
+/* The hero writes in sync with the original 66px/96px title reveal.
+   Initial copy is a quiet, stationary preview; letters gain opacity in
+   reading order only as the scroll progress changes. Both finish together. */
+.heroSideLeft .typedCopy .typedText,.heroSideLeft .typedCopy .typedLine,.heroSideRight .typedCopy .typedText,.heroSideRight .typedCopy .typedLine{display:block;}
+.heroSideLeft .typedCopy .typedWord,.heroSideLeft .typedCopy .typedChar,.heroSideRight .typedCopy .typedWord,.heroSideRight .typedCopy .typedChar{display:inline-block;}
+.typedCopy .typedWord{white-space:nowrap;}
+:global(html[data-be-motion]) .typedCopy .typedChar{
+ --be-letter-progress:clamp(0,calc((var(--be-hero-progress,0) - var(--be-char-start))*6.25),1);
+ opacity:calc(.24 + .76 * var(--be-letter-progress));
+ translate:0 calc((1 - var(--be-letter-progress))*2px);
+}
+:global(html[data-be-motion-paused]) .typedCopy .typedChar{opacity:1!important;translate:none!important;}
+@media(prefers-reduced-motion:reduce){.typedCopy .typedChar{opacity:1!important;translate:none!important;}}
 @media(min-width:1001px){.footerLinks{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr) minmax(0,1fr);gap:clamp(22px,3vw,48px);}}
 .footerSocials{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:24px;}.socialCircle{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;color:white;background:rgb(255 255 255/.075);transition:background var(--be-motion-fast),translate var(--be-motion-fast);}.socialCircle svg{width:20px;height:20px;overflow:visible;}a.socialCircle:hover,a.socialCircle:focus-visible{background:var(--be-action);translate:0 -3px;}.socialCircle[data-unlinked="true"]{opacity:.52;}.footerWhatsApp{display:inline-flex;align-items:center;gap:10px;margin-top:20px;font-size:15px;min-height:32px;}.footerCopyright{margin-top:40px;padding-top:22px;border-top:1px solid #ffffff24;}.footerCopyright p{margin:0;color:#c4ccd8;font:400 13px/1.6 var(--be-font-body);}@media(prefers-reduced-motion:reduce){.socialCircle{transition:none;}}
 

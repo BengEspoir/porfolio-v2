@@ -1,6 +1,6 @@
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
-import {workCatalog,galleryFor} from "@/content/work";
+import {workCatalog,galleryFor,projectContextLabels} from "@/content/work";
 import {caseStories} from "@/content/case-stories";
 import {Navigation} from "@/components/site/Navigation";
 import {Footer} from "@/components/site/HomeSections";
@@ -17,7 +17,7 @@ export default async function CaseStudy({params}:{params:Promise<{slug:string}>}
  const story=caseStories[slug];
  return <div className={s.site}><Navigation/><main className={[s.container,s.casePage].join(" ")}>
   <Action href="/work">View all projects</Action>
-  <header className={s.caseIntro}><p className={s.kicker} data-be-reveal>{p.title.toUpperCase()} · {p.role.toUpperCase()}</p><h1 data-be-reveal>{p.heading}</h1><p data-be-reveal>{story?.intro??p.intro}</p></header>
+  <header className={s.caseIntro}><p className={s.kicker} data-be-reveal>{p.title.toUpperCase()} · {projectContextLabels[p.context].toUpperCase()} · {p.role.toUpperCase()}</p><h1 data-be-reveal>{p.heading}</h1><p data-be-reveal>{story?.intro??p.intro}</p></header>
   {story&&<CaseEvidence story={story}/>}
   {p.website&&<div className={s.caseActions} data-be-reveal style={{marginBottom:24}}><Action href={p.website} blue>Visit live website</Action></div>}
   <ProjectGallery images={galleryFor(p)}/>{slug==="dropam"&&<DropamWalkthrough/>}

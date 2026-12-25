@@ -128,3 +128,12 @@
 }
 .briefPanel,.briefFields,.briefField,.briefActions>*{min-inline-size:0;max-inline-size:100%;}
 @media(max-width:380px){.briefPanel{padding:16px;}.briefActions{gap:9px;}.briefActions>*{white-space:normal;}}
+
+/* Context is separate from product type: professional, academic and independent
+   work use the existing pill family without adding new card treatments. */
+.contextFilters{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px;min-width:0;}
+.contextFilters>p{font:600 13px/1.4 var(--be-font-body);color:var(--be-muted);margin:0 4px 0 0;}
+.emptyProjects{padding:clamp(24px,4vw,48px);background:var(--be-white);border-radius:24px;}
+.emptyProjects h2{font:700 clamp(25px,3vw,38px)/1.1 var(--be-font-display);letter-spacing:-.04em;margin:0 0 12px;}
+.emptyProjects p{color:var(--be-muted);margin:0 0 20px;}
+@media(max-width:600px){.contextFilters{gap:8px;margin-bottom:18px;}.contextFilters>p{width:100%;}.contextFilters .filterGroup a{min-height:44px;}}
