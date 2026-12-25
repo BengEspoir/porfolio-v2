@@ -9,8 +9,9 @@ const sender="Beng Espoir Portfolio <onboarding@resend.dev>";
 const emailPattern=/^[^\s@<>(),;:"\\\[\]]+@[^\s@<>(),;:"\\\[\]]+\.[^\s@<>(),;:"\\\[\]]+$/;
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json=(body:object,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+function previewKey(){return process.env.VERCEL_ENV==="preview"?(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY):undefined;}
 function configured(){
- return process.env.VERCEL_ENV==="preview"&&Boolean(process.env.RESEND_API_KEY&&process.env.PORTFOLIO_INBOX&&emailPattern.test(process.env.PORTFOLIO_INBOX));
+ return Boolean(previewKey()&&process.env.PORTFOLIO_INBOX&&emailPattern.test(process.env.PORTFOLIO_INBOX));
 }
 /** Public production deliberately fails closed until durable abuse protection
  * has been installed and reviewed. This first test runs on protected Preview.
@@ -69,7 +70,7 @@ export async function POST(req:Request){
  const idem="portfolio-brief/"+createHash("sha256").update(requestId+JSON.stringify(doc)).digest("hex");
  try{
   const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{
-   Authorization:"Bearer "+process.env.RESEND_API_KEY,
+   Authorization:"Bearer "+previewKey(),
    "Content-Type":"application/json","Idempotency-Key":idem
   },body:JSON.stringify({from:sender,to:[process.env.PORTFOLIO_INBOX],reply_to:doc.email,subject:"Portfolio | "+submissionTitles[doc.kind],html:submissionHtml(doc,"email"),text:submissionText(doc)}),cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!result.ok){
