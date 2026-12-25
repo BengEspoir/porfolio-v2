@@ -3,6 +3,7 @@ import type {Metadata} from "next";
 import Image from "next/image";
 import {workCatalog,galleryFor,dashboardGalleryFor,mobileGalleryFor,projectContextLabels} from "@/content/work";
 import {caseStories} from "@/content/case-stories";
+import {isReadingRoomSlug} from "@/content/reading-rooms";
 import {Navigation} from "@/components/site/Navigation";
 import {Footer} from "@/components/site/HomeSections";
 import {SiteMotion} from "@/components/site/Interactions";
@@ -32,6 +33,6 @@ export default async function CaseStudy({params,searchParams}:{params:Promise<{s
   </figure>):<ProjectGallery key={String(view)} images={dashboardMode?dashboardImages:mobileMode?mobileImages:galleryFor(p)} project={p.slug}/>}
   {slug==="dropam"&&<DropamWalkthrough/>}
   <div className={s.caseBody}>{(story?.sections??p.sections).map(item=><section key={item.title}><h2 data-be-reveal>{item.title}</h2><p data-be-reveal>{item.copy}</p></section>)}{story&&<EvidenceBoundary>{story.limit}</EvidenceBoundary>}</div>
-  <div className={s.caseActions} data-component="case-closing-actions">{liveWebsite&&p.website?<Action href={p.website} blue>View live website</Action>:null}<Action href="/work">View all projects</Action>{!liveWebsite&&<Action href="/process">See my process</Action>}</div>
+  <div className={s.caseActions} data-component="case-closing-actions">{liveWebsite&&p.website?<Action href={p.website} blue>View live website</Action>:null}<Action href="/work">View all projects</Action>{!liveWebsite&&<Action href="/process">See my process</Action>}{isReadingRoomSlug(slug)&&<Action href={"/reading-room/"+slug} blue>Request private project access</Action>}</div>
  </main><Footer/><SiteMotion/></div>;
 }
