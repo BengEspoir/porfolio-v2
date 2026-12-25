@@ -227,3 +227,7 @@
 @media(max-width:1000px){.featuredCard[data-size="compact"]{min-height:420px;}.featuredCard[data-size="compact"] .projectOverlay{min-height:155px;}}
 @media(max-width:600px){.featuredCard[data-size="compact"]{height:388px;min-height:388px;aspect-ratio:auto;}.featuredCard[data-size="compact"] .projectOverlay{min-height:174px;}.featuredCard[data-size="compact"] .projectPhone,.featuredCard[data-size="compact"] .projectSecondary{border-radius:12px;}}
 @media(max-width:350px){.featuredCard[data-size="compact"]{height:365px;min-height:365px;}.featuredCard[data-size="compact"] .projectOverlay{min-height:189px;}}
+
+button.actionButton{border:0;cursor:pointer;text-align:left;justify-content:space-between;}
+button.actionButton:disabled{cursor:not-allowed;opacity:.5;translate:none;scale:1;box-shadow:none;}
+button.actionButton:disabled .actionCircle{translate:none;}

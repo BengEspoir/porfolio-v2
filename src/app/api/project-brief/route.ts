@@ -1,6 +1,6 @@
 import {createHash} from "node:crypto";
 import {submissionHtml} from "@/content/submission-html";
-import {needs,scopes,stages,submissionTitles,submissionText,type SubmissionDocument,type SubmissionKind} from "@/content/submission";
+import {needs,scopes,stages,submissionTitles,submissionText,isDirectSubmission,type SubmissionDocument,type SubmissionKind} from "@/content/submission";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -27,7 +27,12 @@ function valid(data:unknown):{doc:SubmissionDocument;requestId:string}|null{
  const v=data as Record<string,unknown>;
  if(v.website!==""||typeof v.requestId!=="string"||!uuidPattern.test(v.requestId))return null;
  const kind=v.kind as SubmissionKind;
- if(!["quote","consultation","message"].includes(kind))return null;
+ if(!["quote","consultation","message","contact","hiring"].includes(kind))return null;
+ if(isDirectSubmission(kind)){
+  const name=string(v.name,100),email=string(v.email,254),goal=string(v.goal,1500);
+  if(!name||!email||!goal||!emailPattern.test(email)||/[\r\n]/.test(name)||/[\r\n]/.test(email))return null;
+  return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,message:""},requestId:v.requestId};
+ }
  const scope=string(v.scope,80),stage=string(v.stage,80),need=string(v.need,100);
  const goal=string(v.goal,1500),name=string(v.name,100),email=string(v.email,254),message=string(v.message??"",1000,false);
  if(!scope||!stage||!need||!goal||!name||!email||message===null||!emailPattern.test(email)||/[\r\n]/.test(email)||/[\r\n]/.test(name))return null;
@@ -72,7 +77,7 @@ export async function POST(req:Request){
   const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{
    Authorization:"Bearer "+previewKey(),
    "Content-Type":"application/json","Idempotency-Key":idem
-  },body:JSON.stringify({from:sender,to:[process.env.PORTFOLIO_INBOX],reply_to:doc.email,subject:"Portfolio | "+submissionTitles[doc.kind],html:submissionHtml(doc,"email"),text:submissionText(doc)}),cache:"no-store",signal:AbortSignal.timeout(12000)});
+  },body:JSON.stringify({from:sender,to:[process.env.PORTFOLIO_INBOX],reply_to:doc.email,subject:"Portfolio | "+submissionTitles[doc.kind],html:submissionHtml(doc),text:submissionText(doc)}),cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!result.ok){
    // Status only. Never log provider response bodies, keys or visitor data.
    console.warn("Portfolio email rejected",result.status);

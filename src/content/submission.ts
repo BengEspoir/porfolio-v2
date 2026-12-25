@@ -1,7 +1,8 @@
 /** Shared submission model for the review screen and future transactional email.
  * No secrets, transport, booking claims or external requests in this module.
  */
-export type SubmissionKind="quote"|"consultation"|"message";
+export type SubmissionKind="quote"|"consultation"|"message"|"contact"|"hiring";
+export function isDirectSubmission(kind:SubmissionKind){return kind==="contact"||kind==="hiring";}
 export type SubmissionDocument={
  kind:SubmissionKind;
  scope:string;
@@ -13,12 +14,13 @@ export type SubmissionDocument={
  message?:string;
 };
 export const submissionTitles:Record<SubmissionKind,string>={
- quote:"Project quote request",consultation:"Consultation request",message:"Project inquiry"
+ quote:"Project quote request",consultation:"Consultation request",message:"Project inquiry",contact:"Direct message",hiring:"Hiring inquiry"
 };
 export function submissionKind(followup:string):SubmissionKind{
  return followup==="Request a quote"?"quote":followup==="Request a consultation"?"consultation":"message";
 }
 export function submissionText(doc:SubmissionDocument):string{
+ if(isDirectSubmission(doc.kind))return [submissionTitles[doc.kind],"","Name: "+(doc.name??""),"Email: "+(doc.email??""),"","Message:",doc.goal].join("\n");
  return [submissionTitles[doc.kind],"","Scope: "+doc.scope,"Starting point: "+doc.stage,"Requested support: "+doc.need,"","Project goal:",doc.goal,...(doc.name?["","Name: "+doc.name]:[]),...(doc.email?["Email: "+doc.email]:[]),...(doc.message?.trim()?["","Additional information:",doc.message]:[]),...(doc.kind==="consultation"?["","Meeting: Not booked yet."]:[])].join("\n");
 }
 
