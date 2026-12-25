@@ -22,8 +22,27 @@ export function TestimonialRail(){
   const reduced=()=>media.matches||document.documentElement.dataset.beMotionPaused==="true";
   const modulo=(n:number,m:number)=>((n%m)+m)%m;
   const originals=()=>Array.from(el!.querySelectorAll<HTMLElement>('[data-quote-set="original"]'));
+  const slots=()=>Array.from(el!.querySelectorAll<HTMLElement>("[data-quote-index]"));
+  // Measure the stable, untransformed slot, never the visual surface.
+  // The first quarter may leave the viewport before shrink begins.
+  function updateScales(){
+   const start=el!.scrollLeft,end=start+el!.clientWidth;
+   const minimum=window.innerWidth<=760?.84:.90;
+   const paused=reduced();
+   for(const card of slots()){
+    const width=card.offsetWidth;if(!width)continue;
+    const left=card.offsetLeft,right=left+width;
+    const visible=Math.max(0,Math.min(end,right)-Math.max(start,left));
+    const clipped=1-visible/width;
+    const p=Math.max(0,Math.min(1,(clipped-.25)/.50));
+    const eased=p*p*(3-2*p);
+    const scale=paused?1:1-(1-minimum)*eased;
+    card.style.setProperty("--quote-scale",scale.toFixed(4));
+   }
+  }
   function center(card:HTMLElement){return card.offsetLeft+card.offsetWidth/2-el!.clientWidth/2;}
   function updateActive(){
+   updateScales();
    const cards=originals();if(!cards.length)return;
    let nearest=0,best=Infinity;
    for(let i=0;i<cards.length;i++){
@@ -68,7 +87,7 @@ export function TestimonialRail(){
     updateActive();
    }else{
     pos=base+modulo(el!.scrollLeft-base,cycle);
-    el!.scrollLeft=pos;
+    el!.scrollLeft=pos;updateActive();
    }
    last=now;schedule();
   }
@@ -107,9 +126,11 @@ export function TestimonialRail(){
  function cards(set:"before"|"original"|"after"){
   const clone=set!=="original";
   return testimonials.map((t,i)=><article key={set+"-"+t.name} className={s.testimonial} data-quote-set={set} data-quote-index={i} aria-hidden={clone?true:undefined}>
-   <div className={s.testimonialPerson}><div className={s.testimonialAvatar}><Artwork name={t.portrait+".webp"}/></div><div><strong>{t.name}</strong><span>{t.role}</span></div></div>
-   <div className={s.rating} aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span> 5.0</div>
-   <blockquote>“{t.quote}”</blockquote>
+   <div className={s.testimonialSurface} data-quote-surface>
+    <div className={s.testimonialPerson}><div className={s.testimonialAvatar}><Artwork name={t.portrait+".webp"}/></div><div><strong>{t.name}</strong><span>{t.role}</span></div></div>
+    {t.paraphrased?<p className={s.testimonialParaphrase}>Paraphrased feedback</p>:<div className={s.rating} aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span> 5.0</div>}
+    <blockquote>{t.paraphrased?t.quote:"“"+t.quote+"”"}</blockquote>
+   </div>
   </article>);
  }
  return <section ref={section} className={s.testimonials} id="testimonials" data-component="testimonial-loop">
