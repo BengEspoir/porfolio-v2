@@ -11,7 +11,7 @@ import {DropamWalkthrough} from "@/components/ui/DropamWalkthrough";
 import {CaseEvidence,EvidenceBoundary} from "@/components/ui/CaseEvidence";
 import s from "@/components/site/site.module.css";
 export function generateStaticParams(){return workCatalog.map(p=>({slug:p.slug}));}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const p=workCatalog.find(x=>x.slug===slug);return p?{title:p.title+" — Beng Espoir",description:p.summary,robots:{index:false,follow:false}}:{title:"Project not found"};}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const p=workCatalog.find(x=>x.slug===slug);return p?{title:p.title,description:p.summary,robots:{index:false,follow:false}}:{title:"Project not found"};}
 export default async function CaseStudy({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{view?:string|string[]}>}){
  const {slug}=await params;const p=workCatalog.find(x=>x.slug===slug);if(!p)notFound();
  const {view}=await searchParams;const dashboardImages=dashboardGalleryFor(p);const dashboardMode=view==="dashboard"&&dashboardImages.length>0;const mobileImages=mobileGalleryFor(p);const mobileMode=view==="mobile"&&mobileImages.length>0;

@@ -7,7 +7,7 @@ import {Action} from "@/components/site/Visuals";
 import {SourceIcon} from "@/components/ui/SourceIcon";
 import {workCatalog,directoryOrder,type WorkCategory,type WorkContext} from "@/content/work";
 import d from "@/components/ui/directory.module.css";
-export const metadata:Metadata={title:"Work — Beng Espoir"};
+export const metadata:Metadata={title:"Work"};
 const tabs=[["all","All projects"],["mobile-apps","Mobile apps"],["saas","SaaS"],["dashboards","Dashboards"],["web","Web"]] as const;
 const contexts=[["all","All contexts"],["professional","Professional"],["academic","Academic"],["independent","Independent"]] as const;
 function hrefFor(category:WorkCategory,context:WorkContext){const query=new URLSearchParams();if(category!=="all")query.set("category",category);if(category!=="templates"&&context!=="all")query.set("context",context);const s=query.toString();return "/work"+(s?"?"+s:"");}
