@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {recruiterFaq} from "@/content/home";
+import {faqGroups,type FaqCategory} from "@/content/faq";
+import {ActionButton} from "@/components/ui/ActionButton";
 import {AskAvatar} from "@/components/ui/AskAvatar";
 import {Artwork,Icon} from "./Visuals";
 import s from "./site.module.css";
@@ -87,10 +89,13 @@ export function ServicesRibbon(){
 export {TestimonialRail} from "@/components/ui/TestimonialRail";
 
 export function Faq(){
+ const [category,setCategory]=useState<FaqCategory>("Recruiters");
  const [more,setMore]=useState(false);
- return <div className={s.faqList}><div className={s.faqTabs}><span>Recruiters</span></div>
-  {recruiterFaq.slice(0,more?10:5).map(item=><details key={item.q} className={s.faqItem} data-be-reveal><summary>{item.q}<span aria-hidden="true">+</span></summary><div><p>{item.a}</p></div></details>)}
-  <button className={s.faqMore} type="button" onClick={()=>setMore(v=>!v)}>{more?"Show fewer questions":"Show all 10 questions"}<Icon name="arrow-down"/></button>
+ const groups=Object.keys(faqGroups) as FaqCategory[];
+ const items=faqGroups[category];
+ return <div className={s.faqList} data-component="faq-categories"><div className={s.faqTabs} role="group" aria-label="FAQ categories">{groups.map(group=><button key={group} type="button" aria-pressed={category===group} onClick={()=>{setCategory(group);setMore(false);}}>{group}</button>)}</div>
+  <div key={category} id="faq-questions" aria-label={category+" questions"}>{items.slice(0,more?items.length:5).map(item=><details key={item.q} className={s.faqItem}><summary>{item.q}<span aria-hidden="true">+</span></summary><div><p>{item.a}</p>{item.action&&<div className={s.faqAnswerAction}><ActionButton href={item.action.href}>{item.action.label}</ActionButton></div>}</div></details>)}</div>
+  <ActionButton className={s.faqMore} onClick={()=>setMore(v=>!v)}>{more?"Show fewer questions":"Show all "+items.length+" questions"}</ActionButton>
  </div>;
 }
 export function AskEspoir({inline=false}:{inline?:boolean}={}){

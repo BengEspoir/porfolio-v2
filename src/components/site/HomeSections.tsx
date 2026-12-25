@@ -30,7 +30,7 @@ export function Expertise(){
 }
 export {TestimonialRail};
 export function Shipped(){
- return <section id="shipped" className={[s.section,s.shipped].join(" ")} data-be-reveal><div className={s.shippedCopy}><p className={s.kicker} data-be-reveal>GRACE BRANDING / VYROQ AI</p><h2 data-be-reveal>What I’ve helped<br/>teams ship</h2><p data-be-reveal>I fixed and retested five meeting controls, including screen sharing and recording. The lead developer released those fixes.</p><div data-be-reveal><Action href="/work/vyroq-ai">Read the Vyroq AI case study</Action></div></div><div className={s.shippedArt}><Artwork name="shipped-dashboard.webp" alt="Vyroq AI dashboard interface"/></div></section>;
+ return <section id="shipped" className={[s.section,s.shipped].join(" ")} data-be-reveal data-component="shipped-case"><div className={s.shippedCopy}><p className={s.kicker} data-be-reveal>GRACE BRANDING / VYROQ AI</p><h2 data-be-reveal>What I’ve helped<br/>teams ship</h2><p data-be-reveal>I fixed and retested five meeting controls, including screen sharing and recording. The lead developer released those fixes.</p><div data-be-reveal><Action href="/work/vyroq-ai">Read full case study</Action></div></div><Link href="/work/vyroq-ai" className={s.shippedArt} aria-label="Read full Vyroq AI case study"><Artwork name="shipped-dashboard.webp" alt="Vyroq AI dashboard interface"/></Link></section>;
 }
 export function Insights(){
  return <section className={s.section} id="insights"><SectionHeading title="Insights" action="View all insights" href="/insights"/><div className={s.insightGrid}>{insights.map(i=><InsightCard key={i.slug} item={i}/>)}</div></section>;
