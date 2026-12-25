@@ -20,6 +20,10 @@ test("CV form validates, reviews, edits and submits the specific request",async(
  });
  await page.goto("/request-cv");
  const panel=page.locator('[data-component="cv-request"]');
+ const progress=panel.getByRole("progressbar",{name:"CV request progress"});
+ await expect(progress).toHaveAttribute("aria-valuetext","Step 1 of 2");
+ await expect(progress.locator('[data-state="current"]')).toHaveCount(1);
+ await expect(progress.locator('[data-state="upcoming"]')).toHaveCount(1);
  await expect(panel.getByRole("button",{name:"Review request"})).toBeDisabled();
  await panel.getByLabel("Full name",{exact:true}).fill("Sample Recruiter");
  await panel.getByLabel("Email address",{exact:true}).fill("recruiter@example.com");
@@ -27,11 +31,18 @@ test("CV form validates, reviews, edits and submits the specific request",async(
  await panel.getByLabel("Role or opportunity",{exact:true}).fill("Product Designer opportunity");
  await panel.getByRole("button",{name:"Review request"}).click();
  await expect(panel).toContainText("Sample Company");
+ await expect(progress).toHaveAttribute("aria-valuetext","Step 2 of 2");
+ await expect(progress.locator('[data-state="complete"]')).toHaveCount(1);
+ await expect(progress.locator('[data-state="current"]')).toHaveCount(1);
+ await expect(progress.locator('[data-state="upcoming"]')).toHaveCount(0);
  await panel.getByRole("button",{name:"Edit details"}).click();
  await expect(panel.getByLabel("Role or opportunity",{exact:true})).toHaveValue("Product Designer opportunity");
+ await expect(progress).toHaveAttribute("aria-valuetext","Step 1 of 2");
  await panel.getByRole("button",{name:"Review request"}).click();
  await panel.getByRole("button",{name:"Send CV request"}).click();
  await expect(panel.getByRole("heading",{name:"Request sent"})).toBeVisible();
+ await expect(progress).toHaveAttribute("aria-valuetext","Completed, 2 of 2 steps");
+ await expect(progress.locator('[data-state="complete"]')).toHaveCount(2);
 });
 
 test("CV request handles unavailable email honestly at narrow widths",async({page})=>{

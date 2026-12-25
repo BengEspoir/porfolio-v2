@@ -18,7 +18,13 @@ export function CVRequestForm({emailHref}:{emailHref?:string}){
  const message="Hi Beng Espoir, I would like to request your CV.\n\n"+submissionText(doc);
  const draftHref=emailHref?emailHref+"?subject="+encodeURIComponent("Portfolio | CV request")+"&body="+encodeURIComponent(message):whatsappMessage(message);
  return <section className={c.cvPanel} aria-labelledby="cv-form-title" data-component="cv-request">
-  <p className={c.kicker}>{sent?"REQUEST / COMPLETE":review?"STEP 02 / REVIEW":"STEP 01 / YOUR DETAILS"}</p>
+  <div className={c.cvProgress} role="progressbar" aria-label="CV request progress" aria-valuemin={0} aria-valuemax={2} aria-valuenow={review||sent?2:1} aria-valuetext={sent?"Completed, 2 of 2 steps":review?"Step 2 of 2":"Step 1 of 2"}>
+   <span className={c.cvProgressLabel}>{sent?"Completed":review?"Step 2 of 2":"Step 1 of 2"}</span>
+   <div className={c.cvProgressTrack} aria-hidden="true">
+    <span data-state={sent||review?"complete":"current"}/>
+    <span data-state={sent?"complete":review?"current":"upcoming"}/>
+   </div>
+  </div>
   <h2 ref={heading} id="cv-form-title" tabIndex={-1}>{sent?"Request sent":review?"Review your request":"Tell me about the opportunity."}</h2>
   {sent?<div className={c.done}><p>Your request was accepted for email delivery. Thank you for reaching out. I’ll review the opportunity and respond to the email address you provided.</p><ActionButton href="/about" variant="blue">Back to About</ActionButton></div>:review?<div>
    <p className={c.intro}>Please check your details before sending.</p>
