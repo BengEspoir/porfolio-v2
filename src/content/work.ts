@@ -1,6 +1,7 @@
 import {projects,type FeaturedProject} from "./home";
 import {extendedArtworkReady} from "./extended-artwork";
 import {caseStudyArtworkReady} from "./case-artwork";
+import {mobileJourneyArtworkReady} from "./mobile-artwork";
 export type WorkCategory="all"|"mobile-apps"|"saas"|"dashboards"|"web"|"templates";
 export type ProjectContext="academic"|"independent"|"professional";
 export type WorkContext="all"|ProjectContext;
@@ -22,7 +23,7 @@ export const workCatalog:readonly WorkRecord[]=[...main,
 ];
 export const directoryOrder=["agriculnet","dropam","vyroq-ai","mazal-cosmetics","shanor-cosmetics","oneplace","afriksabify",...(caseStudyArtworkReady?["zoro-bids-dashboard"]:[])];
 export const artworkDimensions:Record<string,readonly [number,number]>={"agriculnet-full-web":[1440,2598],"agriculnet-full-phone":[624,2576],"agriculnet-full-ios":[624,1416],"agriculnet-full-android":[624,1396],"agriculnet-full-verification":[1440,1080],"dropam-full-ios":[507,1098],"dropam-full-android":[536,1160],"dropam-full-web":[1248,4600],"oneplace-full":[860,3180],"mazal-full":[1348,866],"shanor-full":[1517,774],"vyroq-full":[1600,1844],"afriksabify-full":[1355,604],"dropam-ios-1":[507,1098],"dropam-ios-2":[507,1098],"dropam-ios-3":[507,1098],"dropam-ios-4":[507,1098],"dropam-ios-5":[507,1098],"dropam-android-1":[536,1160],"dropam-android-2":[536,1160],"dropam-android-3":[536,1160],"dropam-android-4":[536,1160],"dropam-android-5":[536,1160],"glass-insight-2":[800,688],"glass-insight-3":[700,602],"oneplace-card":[1600,3325],"oneplace-phone":[720,1624],"mazal-phone":[622,1706]};
-export type GalleryRecord={name:string;alt:string;width:number;height:number;kind:"desktop"|"mobile";label:string;group?:"mobile"|"web"|"dashboard";caption?:string};
+export type GalleryRecord={name:string;alt:string;width:number;height:number;kind:"desktop"|"mobile";label:string;group?:"mobile"|"web"|"dashboard"|"ios"|"android";phase?:"onboarding"|"trading";caption?:string};
 const curatedGallery:readonly (GalleryRecord&{project:string})[]=[
   {
     "project": "oneplace",
@@ -228,13 +229,232 @@ export function dashboardGalleryFor(p:WorkRecord):GalleryRecord[]{return curated
 function art(name:string,label:string,title:string,kind:"desktop"|"mobile"):GalleryRecord{
  const [width,height]=artworkDimensions[name];return {name:name+".webp",alt:title+" "+label,width,height,kind,label};
 }
+const agriculnetMobile:readonly GalleryRecord[]=[
+  {
+    "name": "agriculnet-ios-welcome.webp",
+    "alt": "iOS - Welcome",
+    "width": 624,
+    "height": 1351,
+    "kind": "mobile",
+    "label": "Welcome",
+    "group": "ios",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-ios-role.webp",
+    "alt": "iOS - Choose account type",
+    "width": 624,
+    "height": 1503,
+    "kind": "mobile",
+    "label": "Choose account type",
+    "group": "ios",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-ios-buyer-account.webp",
+    "alt": "iOS - Buyer account",
+    "width": 624,
+    "height": 1512,
+    "kind": "mobile",
+    "label": "Buyer account",
+    "group": "ios",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-ios-buyer-verification.webp",
+    "alt": "iOS - Contact verification",
+    "width": 624,
+    "height": 1455,
+    "kind": "mobile",
+    "label": "Contact verification",
+    "group": "ios",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-ios-marketplace.webp",
+    "alt": "iOS - Buyer marketplace",
+    "width": 624,
+    "height": 1416,
+    "kind": "mobile",
+    "label": "Buyer marketplace",
+    "group": "ios",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-ios-quote.webp",
+    "alt": "iOS - Request a quote",
+    "width": 624,
+    "height": 1596,
+    "kind": "mobile",
+    "label": "Request a quote",
+    "group": "ios",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-ios-farmer-account.webp",
+    "alt": "iOS - Farmer account",
+    "width": 624,
+    "height": 1512,
+    "kind": "mobile",
+    "label": "Farmer account",
+    "group": "ios",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-ios-list-harvest.webp",
+    "alt": "iOS - List your harvest",
+    "width": 624,
+    "height": 1645,
+    "kind": "mobile",
+    "label": "List your harvest",
+    "group": "ios",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-ios-scan-id.webp",
+    "alt": "iOS - Scan your ID",
+    "width": 624,
+    "height": 1455,
+    "kind": "mobile",
+    "label": "Scan your ID",
+    "group": "ios",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-ios-face-check.webp",
+    "alt": "iOS - Face check",
+    "width": 624,
+    "height": 1455,
+    "kind": "mobile",
+    "label": "Face check",
+    "group": "ios",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-android-welcome.webp",
+    "alt": "Android - Welcome",
+    "width": 624,
+    "height": 1351,
+    "kind": "mobile",
+    "label": "Welcome",
+    "group": "android",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-android-role.webp",
+    "alt": "Android - Choose account type",
+    "width": 624,
+    "height": 1474,
+    "kind": "mobile",
+    "label": "Choose account type",
+    "group": "android",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-android-buyer-account.webp",
+    "alt": "Android - Buyer account",
+    "width": 624,
+    "height": 1484,
+    "kind": "mobile",
+    "label": "Buyer account",
+    "group": "android",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-android-buyer-verification.webp",
+    "alt": "Android - Contact verification",
+    "width": 624,
+    "height": 1426,
+    "kind": "mobile",
+    "label": "Contact verification",
+    "group": "android",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-android-marketplace.webp",
+    "alt": "Android - Buyer marketplace",
+    "width": 624,
+    "height": 1396,
+    "kind": "mobile",
+    "label": "Buyer marketplace",
+    "group": "android",
+    "phase": "onboarding"
+  },
+  {
+    "name": "agriculnet-android-quote.webp",
+    "alt": "Android - Request a quote",
+    "width": 624,
+    "height": 1567,
+    "kind": "mobile",
+    "label": "Request a quote",
+    "group": "android",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-android-farmer-account.webp",
+    "alt": "Android - Farmer account",
+    "width": 624,
+    "height": 1484,
+    "kind": "mobile",
+    "label": "Farmer account",
+    "group": "android",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-android-list-harvest.webp",
+    "alt": "Android - List your harvest",
+    "width": 624,
+    "height": 1616,
+    "kind": "mobile",
+    "label": "List your harvest",
+    "group": "android",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-android-scan-id.webp",
+    "alt": "Android - Scan your ID",
+    "width": 624,
+    "height": 1426,
+    "kind": "mobile",
+    "label": "Scan your ID",
+    "group": "android",
+    "phase": "trading"
+  },
+  {
+    "name": "agriculnet-android-face-check.webp",
+    "alt": "Android - Face check",
+    "width": 624,
+    "height": 1426,
+    "kind": "mobile",
+    "label": "Face check",
+    "group": "android",
+    "phase": "trading"
+  }
+];
+function agriculnetMobileGallery(p:WorkRecord):GalleryRecord[]{
+ if(mobileJourneyArtworkReady)return [...agriculnetMobile];
+ return extendedArtworkReady?[
+  {...art("agriculnet-full-ios","Marketplace",p.title,"mobile"),group:"ios"},
+  {...art("agriculnet-full-android","Marketplace",p.title,"mobile"),group:"android"}
+ ]:[];
+}
+function dropamMobileGallery(p:WorkRecord):GalleryRecord[]{
+ const labels=["Find a Njangi","Group details","Check the terms","Request sent","Your seat is ready"];
+ if(!extendedArtworkReady)return [];
+ return (["ios","android"] as const).flatMap(group=>labels.map((label,i)=>({...art("dropam-"+group+"-"+(i+1),label,p.title,"mobile"),group,alt:(group==="ios"?"iOS":"Android")+" - "+label,phase:"onboarding" as const})));
+}
+export function mobileGalleryFor(p:WorkRecord):GalleryRecord[]{
+ if(p.slug==="agriculnet")return agriculnetMobileGallery(p);
+ if(p.slug==="dropam")return dropamMobileGallery(p);
+ return curatedFor(p.slug).filter(im=>im.group==="mobile");
+}
 export function galleryFor(p:WorkRecord):GalleryRecord[]{
  const curated=curatedFor(p.slug);
  if(curated.length&&(p.slug==="oneplace"||p.slug==="zoro-bids-dashboard"))return curated;
  if(extendedArtworkReady){
   switch(p.slug){
-   case "agriculnet":return [art("agriculnet-full-web","Desktop web",p.title,"desktop"),art("agriculnet-full-phone","Phone web",p.title,"mobile"),art("agriculnet-full-verification","Seller verification",p.title,"desktop"),art("agriculnet-full-ios","iOS",p.title,"mobile"),art("agriculnet-full-android","Android",p.title,"mobile"),...curated];
-   case "dropam":return [art("dropam-full-ios","iOS",p.title,"mobile"),art("dropam-full-android","Android",p.title,"mobile"),art("dropam-full-web","Public website",p.title,"desktop")];
+   case "agriculnet":return [...agriculnetMobileGallery(p),{...art("agriculnet-full-web","Desktop web",p.title,"desktop"),group:"web"},{...art("agriculnet-full-phone","Phone web",p.title,"mobile"),group:"web"},{...art("agriculnet-full-verification","Seller verification",p.title,"desktop"),group:"web"},...curated];
+   case "dropam":return [...dropamMobileGallery(p),{...art("dropam-full-web","Public website",p.title,"desktop"),group:"web"}];
    case "vyroq-ai":return [art("vyroq-full","Design overview",p.title,"desktop"),...curated];
    // Keep the honest empty fallback until the approved new archive is present.
    case "oneplace":return [];

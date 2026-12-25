@@ -790,3 +790,13 @@
 @media(max-width:350px){.testimonialSurface{padding:16px;}.testimonialSurface .testimonialPerson strong{font-size:14px;}.testimonialSurface .testimonialPerson span{font-size:11px;}.testimonialSurface blockquote{font-size:15px;}.testimonialSurface .testimonialAvatar{width:40px;height:40px;}}
 :global(html[data-be-motion-paused]) .testimonialSurface{transform:none!important;}
 @media(prefers-reduced-motion:reduce){.testimonialSurface{transform:none!important;}}
+
+/* Five authentic mobile screens together; individually inspectable.
+   The desktop gallery's single-image sizing must not constrain these tiles. */
+.caseGallery[data-source-layout="true"][data-sequence="true"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:clamp(12px,1.6vw,22px);padding:clamp(16px,2.5vw,30px);min-height:0;}
+.journeyScreen{min-width:0;margin:0;}
+.caseGallery[data-source-layout="true"][data-sequence="true"] .galleryImageButton{width:100%;max-width:100%;max-height:none;aspect-ratio:var(--gallery-ratio);border-radius:clamp(8px,1.2vw,16px);box-shadow:0 10px 24px #17171716;}
+.journeyScreen figcaption{margin:12px 0 0;font:600 clamp(11px,1.1vw,14px)/1.45 var(--be-font-body);color:var(--be-ink);overflow-wrap:anywhere;}
+.journeyScreen figcaption span{color:var(--be-action);font-size:.86em;}
+@media(max-width:1000px){.caseGallery[data-source-layout="true"][data-sequence="true"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}}
+@media(max-width:600px){.caseGallery[data-source-layout="true"][data-sequence="true"]{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:18px 12px;}.journeyScreen figcaption{margin-top:9px;}}
