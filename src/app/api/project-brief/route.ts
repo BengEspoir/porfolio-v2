@@ -1,6 +1,6 @@
 import {randomUUID} from "node:crypto";
 import {isIP} from "node:net";
-import {createSubmissionStore,readStoreConfig,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
+import {createSubmissionStore,readStoreConfig,storeConfigIssue,SubmissionStoreHttpError,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
 import {submissionHtml} from "@/content/submission-html";
 import {needs,scopes,stages,submissionTitles,submissionText,isDirectSubmission,type SubmissionDocument,type SubmissionKind} from "@/content/submission";
 
@@ -29,11 +29,27 @@ function configuration(){
  const sender=from&&emailPattern.test(from)?"Beng Espoir Portfolio <"+from+">":previewSender;
  return {environment,inbox,key,sender,store:createSubmissionStore(store)};
 }
+function previewDiagnostic(reason:string){
+ // Fixed codes only: no request data, credential values, URLs or response bodies.
+ if(process.env.VERCEL_ENV==="preview")console.warn("portfolio_submission_readiness "+reason);
+}
 export async function GET(){
  const config=configuration();
- if(!config)return json({available:false});
- try{return json({available:await config.store.ready()});}
- catch{return json({available:false});}
+ if(!config){
+  if(process.env.VERCEL_ENV==="preview"){
+   const inbox=process.env.PORTFOLIO_INBOX;
+   previewDiagnostic(!inbox||!emailPattern.test(inbox)?"missing_or_invalid_inbox":!(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY)?"missing_email_key":storeConfigIssue(process.env)??"configuration_unavailable");
+  }
+  return json({available:false});
+ }
+ try{
+  const available=await config.store.ready();
+  if(!available)previewDiagnostic("unexpected_database_response");
+  return json({available});
+ }catch(error){
+  previewDiagnostic(error instanceof SubmissionStoreHttpError?"database_http_"+error.status:"database_connection_or_response_error");
+  return json({available:false});
+ }
 }
 function string(v:unknown,max:number,required=true){
  if(typeof v!=="string")return null;

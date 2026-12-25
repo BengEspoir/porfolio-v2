@@ -15,14 +15,27 @@ type Store={
 };
 const envNames=["PORTFOLIO_SUPABASE_URL","PORTFOLIO_SUPABASE_SECRET_KEY","PORTFOLIO_RATE_LIMIT_SECRET"] as const;
 export function storeConfigured(env:Record<string,string|undefined>){return envNames.some(name=>Boolean(env[name]));}
-export function readStoreConfig(env:Record<string,string|undefined>):StoreConfig|null{
+type StoreConfigIssue="missing_supabase_url"|"invalid_supabase_url"|"missing_supabase_secret_key"|"invalid_supabase_secret_key"|"missing_rate_limit_secret"|"short_rate_limit_secret";
+export function storeConfigIssue(env:Record<string,string|undefined>):StoreConfigIssue|null{
  const [url,key,rateSecret]=envNames.map(name=>env[name]);
- if(!url||!key?.startsWith("sb_secret_")||!rateSecret||rateSecret.length<32)return null;
+ if(!url)return "missing_supabase_url";
  try{
   const parsed=new URL(url);
-  if(parsed.protocol!=="https:"||!/^([a-z0-9-]+)\.supabase\.co$/.test(parsed.hostname)||parsed.port||parsed.username||parsed.password||parsed.pathname!=="/"||parsed.search||parsed.hash)return null;
-  return {url:parsed.origin,key,rateSecret};
- }catch{return null;}
+  if(parsed.protocol!=="https:"||!/^([a-z0-9-]+)\.supabase\.co$/.test(parsed.hostname)||parsed.port||parsed.username||parsed.password||parsed.pathname!=="/"||parsed.search||parsed.hash)return "invalid_supabase_url";
+ }catch{return "invalid_supabase_url";}
+ if(!key)return "missing_supabase_secret_key";
+ if(!key.startsWith("sb_secret_"))return "invalid_supabase_secret_key";
+ if(!rateSecret)return "missing_rate_limit_secret";
+ if(rateSecret.length<32)return "short_rate_limit_secret";
+ return null;
+}
+export function readStoreConfig(env:Record<string,string|undefined>):StoreConfig|null{
+ if(storeConfigIssue(env))return null;
+ const [url,key,rateSecret]=envNames.map(name=>env[name]);
+ return {url:new URL(url!).origin,key:key!,rateSecret:rateSecret!};
+}
+export class SubmissionStoreHttpError extends Error{
+ constructor(public readonly status:number){super("Submission storage unavailable");}
 }
 export function createSubmissionStore(config:StoreConfig,request:typeof fetch=fetch):Store{
  async function rpc(name:string,args:object):Promise<unknown>{
@@ -30,7 +43,7 @@ export function createSubmissionStore(config:StoreConfig,request:typeof fetch=fe
    method:"POST",headers:{apikey:config.key,"Content-Type":"application/json","Accept":"application/json"},
    body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)
   });
-  if(!response.ok)throw new Error("Submission storage unavailable");
+  if(!response.ok)throw new SubmissionStoreHttpError(response.status);
   return response.json();
  }
  const hash=(scope:string,value:string)=>createHmac("sha256",config.rateSecret).update(scope+":"+value).digest("hex");

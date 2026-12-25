@@ -1,5 +1,5 @@
 import {expect,test} from "@playwright/test";
-import {createSubmissionStore,deliverDurableSubmission,readStoreConfig} from "../../src/server/submission-store";
+import {createSubmissionStore,deliverDurableSubmission,readStoreConfig,storeConfigIssue} from "../../src/server/submission-store";
 const config={url:"https://example.supabase.co",key:"sb_secret_synthetic",rateSecret:"x".repeat(32)};
 const input={environment:"preview" as const,requestId:"11111111-1111-4111-8111-111111111111",claimId:"22222222-2222-4222-8222-222222222222",doc:{kind:"cv" as const,scope:"",stage:"",need:"",goal:"Test",name:"Synthetic",email:"test@example.invalid"},ip:"192.0.2.10"};
 const json=(v:unknown)=>Response.json(v);
@@ -72,4 +72,14 @@ test("missing or partial durable store configuration cannot be treated as availa
  expect(readStoreConfig({})).toBeNull();
  expect(readStoreConfig({PORTFOLIO_SUPABASE_URL:config.url})).toBeNull();
  expect(readStoreConfig({PORTFOLIO_SUPABASE_URL:config.url,PORTFOLIO_SUPABASE_SECRET_KEY:config.key})).toBeNull();
+});
+
+test("configuration diagnostics use fixed codes without revealing values",()=>{
+ expect(storeConfigIssue({})).toBe("missing_supabase_url");
+ expect(storeConfigIssue({PORTFOLIO_SUPABASE_URL:"https://example.invalid"})).toBe("invalid_supabase_url");
+ expect(storeConfigIssue({PORTFOLIO_SUPABASE_URL:config.url})).toBe("missing_supabase_secret_key");
+ expect(storeConfigIssue({PORTFOLIO_SUPABASE_URL:config.url,PORTFOLIO_SUPABASE_SECRET_KEY:"sb_publishable_test"})).toBe("invalid_supabase_secret_key");
+ expect(storeConfigIssue({PORTFOLIO_SUPABASE_URL:config.url,PORTFOLIO_SUPABASE_SECRET_KEY:config.key})).toBe("missing_rate_limit_secret");
+ expect(storeConfigIssue({PORTFOLIO_SUPABASE_URL:config.url,PORTFOLIO_SUPABASE_SECRET_KEY:config.key,PORTFOLIO_RATE_LIMIT_SECRET:"short"})).toBe("short_rate_limit_secret");
+ expect(storeConfigIssue({PORTFOLIO_SUPABASE_URL:config.url,PORTFOLIO_SUPABASE_SECRET_KEY:config.key,PORTFOLIO_RATE_LIMIT_SECRET:config.rateSecret})).toBeNull();
 });
