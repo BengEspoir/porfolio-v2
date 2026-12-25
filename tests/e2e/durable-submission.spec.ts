@@ -67,3 +67,9 @@ test("UUID case cannot change the provider idempotency key",async()=>{
  }
  expect(keys[0]).toBe(keys[1]);
 });
+
+test("missing or partial durable store configuration cannot be treated as available",()=>{
+ expect(readStoreConfig({})).toBeNull();
+ expect(readStoreConfig({PORTFOLIO_SUPABASE_URL:config.url})).toBeNull();
+ expect(readStoreConfig({PORTFOLIO_SUPABASE_URL:config.url,PORTFOLIO_SUPABASE_SECRET_KEY:config.key})).toBeNull();
+});
