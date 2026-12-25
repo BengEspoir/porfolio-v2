@@ -1,34 +1,13 @@
 import {expect,test} from "@playwright/test";
-test("CV route uses branded tab metadata and adaptive theme persists across routes",async({page})=>{
- await page.emulateMedia({colorScheme:"light",reducedMotion:"reduce"});
+test("original light design remains fixed even with dark device preferences",async({page})=>{
+ await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
+ await page.addInitScript(()=>localStorage.setItem("be-color-theme","dark"));
  await page.goto("/request-cv");
  await expect(page).toHaveTitle("Request my CV - Beng Espoir");
  await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute("href",/icon\.svg/);
- const html=page.locator("html"),toggle=page.getByRole("button",{name:"Dark mode",exact:true});
- await expect(html).toHaveAttribute("data-theme","light");
- const background=await page.locator("body").evaluate(el=>getComputedStyle(el).backgroundColor);
- await toggle.click();
- await expect(toggle).toHaveAttribute("aria-pressed","true");
- await expect(html).toHaveAttribute("data-theme","dark");
- expect(await page.locator("body").evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(background);
- await page.reload();
- await expect(html).toHaveAttribute("data-theme","dark");
+ await expect(page.getByRole("button",{name:"Dark mode",exact:true})).toHaveCount(0);
+ expect(await page.locator("html").evaluate(el=>getComputedStyle(el).colorScheme)).toBe("light");
+ expect(await page.locator("body").evaluate(el=>getComputedStyle(el).backgroundColor)).toBe("rgb(247, 248, 245)");
  await page.goto("/about");
  await expect(page).toHaveTitle("About - Beng Espoir");
- await expect(html).toHaveAttribute("data-theme","dark");
- await toggle.click();
- await expect(html).toHaveAttribute("data-theme","light");
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
-});
-test("first visit respects device dark theme and controls fit compact viewport",async({page})=>{
- await page.setViewportSize({width:320,height:640});
- await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
- await page.goto("/contact");
- await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
- const toggle=page.getByRole("button",{name:"Dark mode",exact:true});
- await expect(toggle).toBeVisible();
- await expect(toggle).toHaveAttribute("aria-pressed","true");
- await page.getByRole("button",{name:"Open navigation"}).click();
- await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Work",exact:true})).toBeVisible();
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });

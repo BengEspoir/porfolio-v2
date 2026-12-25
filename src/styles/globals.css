@@ -2,8 +2,6 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: light; scroll-behavior: auto; }
-html[data-theme="dark"] { color-scheme: dark; }
-::selection { background:var(--be-action); color:var(--be-on-brand); }
 body {
   margin: 0;
   background: var(--be-paper);
@@ -15,7 +13,7 @@ button, input, textarea, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 img, video, svg { max-inline-size: 100%; }
 img, video { block-size: auto; }
-:focus-visible { outline: 2px solid var(--be-link); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--be-action); outline-offset: 4px; }
 .be-sr-only {
   position: absolute; inline-size: 1px; block-size: 1px;
   padding: 0; margin: -1px; overflow: hidden;
@@ -24,7 +22,3 @@ img, video { block-size: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
-
-[data-component="theme-toggle"] svg[data-theme-icon="sun"]{display:none;}
-html[data-theme="dark"] [data-component="theme-toggle"] svg[data-theme-icon="sun"]{display:block;}
-html[data-theme="dark"] [data-component="theme-toggle"] svg[data-theme-icon="moon"]{display:none;}
