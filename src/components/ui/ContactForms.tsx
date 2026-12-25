@@ -10,7 +10,7 @@ import c from "./contact-forms.module.css";
 import d from "./directory.module.css";
 type DirectKind="contact"|"hiring";
 function DirectLinks({emailHref}:{emailHref?:string}){
- return <div className={c.direct}><p>Prefer to reach me directly?</p><div>{emailHref&&<ActionButton href={emailHref}>Email me</ActionButton>}<ActionButton href={publicContact.whatsapp}>WhatsApp</ActionButton></div><small>No form is required.</small></div>;
+ return <div className={c.direct}><p>Prefer to reach me directly?</p><div>{emailHref&&<ActionButton href={emailHref}>Email me</ActionButton>}<ActionButton href={publicContact.whatsapp}>WhatsApp</ActionButton><ActionButton href={publicContact.linkedin}>LinkedIn</ActionButton></div><small>No form is required.</small></div>;
 }
 function ContactDialog({kind,emailHref,onDismiss}:{kind:DirectKind;emailHref?:string;onDismiss:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null);
@@ -48,7 +48,7 @@ export function ContactForms({initialKind,emailHref}:{initialKind:DirectKind|nul
  const router=useRouter(),[kind,setKind]=useState<DirectKind|null>(initialKind);
  const dismiss=()=>{setKind(null);if(initialKind)router.replace("/contact",{scroll:false});};
  return <>
-  <section className={p.contactGrid} aria-label="Contact options">{contactOptions.map((item,i)=><article key={item.title} className={p.contactCard} data-be-reveal><h2>{item.title}</h2><p>{item.description}</p>{i===1?<ActionButton href={item.href} variant="blue">{item.action}</ActionButton>:<ActionButton className={c.cardAction} variant="blue" onClick={()=>setKind(i===0?"hiring":"contact")}>{item.action}</ActionButton>}</article>)}</section>
+  <section className={p.contactGrid} aria-label="Contact options">{contactOptions.map((item,i)=><article key={item.title} className={p.contactCard} data-featured={i===1} data-be-reveal><h2>{item.title}</h2><p>{item.description}</p>{i===1?<ActionButton href={item.href} variant="light">{item.action}</ActionButton>:<ActionButton className={c.cardAction} variant="blue" onClick={()=>setKind(i===0?"hiring":"contact")}>{item.action}</ActionButton>}</article>)}</section>
   <DirectLinks emailHref={emailHref}/>
   {kind&&<ContactDialog key={kind} kind={kind} emailHref={emailHref} onDismiss={dismiss}/>}
  </>;

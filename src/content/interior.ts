@@ -1,8 +1,10 @@
 /** Public copy transcribed from the final Figma page frames; case-study rewriting is separate. */
 export const aboutParagraphs=[
- "I’m Beng Espoir, a product designer and software engineer based in Yaoundé, Cameroon.",
- "At Nephus, I designed a mobile sign-up flow and helped build a supplier marketplace. Today I work across design and front-end development at Grace Branding. I also volunteered as a UI designer at Anexiums.",
- "Before tech, I thought I might fly planes or go into medicine. Off the clock, I sing gospel music and play football on PlayStation."
+ "I’m Beng Espoir, a product designer and software engineer based in Yaoundé, Cameroon. I work at the intersection of the two: understanding what people need, shaping how a product should work, and helping teams turn that direction into a real experience.",
+ "My route into technology wasn’t planned. I once imagined a future in aviation or medicine, but studying Software Engineering opened a different path. Learning to build software sparked a curiosity about the people using it, the decisions behind an interface, and how design and engineering can work together.",
+ "During my internship at Nephus, I designed separate mobile sign-up journeys for buyers and suppliers and contributed to the web front end of a marketplace. Working across both design and implementation taught me to consider not only what a screen looks like, but also how its information, interactions and constraints fit together.",
+ "At Grace Branding, I progressed from graphics and WordPress work into UI/UX design and front-end development. Working with designers and developers on products such as Vyroq AI strengthened how I communicate design decisions, investigate problems and collaborate through implementation. I also volunteered as a UI designer at Anexiums.",
+ "I enjoy asking what should change for users before deciding what to build. I value research, reusable systems, accessible interactions and practical technical choices. Outside technology, I sing gospel music and enjoy playing football on PlayStation."
 ] as const;
 
 export type DetailStep={title:string;description:string;output?:{title:string;description:string}};

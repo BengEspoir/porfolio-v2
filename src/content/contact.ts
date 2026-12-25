@@ -1,5 +1,5 @@
 /** Public contact destinations from the original Figma footer link reactions. */
-export const publicContact={whatsapp:"https://wa.me/237683077263",instagram:"https://www.instagram.com/bengespoir/",github:"https://github.com/BengEspoir"} as const;
+export const publicContact={whatsapp:"https://wa.me/237683077263",instagram:"https://www.instagram.com/bengespoir/",github:"https://github.com/BengEspoir",linkedin:"https://cm.linkedin.com/in/beng-espoir-%F0%9F%96%8C%EF%B8%8F-a9a279318",behance:"https://www.behance.net/bengespoir"} as const;
 export function whatsappMessage(message:string){return publicContact.whatsapp+"?text="+encodeURIComponent(message);}
 export const contactOptions=[
  {title:"Hiring for a role?",description:"Tell me about the position, the team and what you need me to take on.",action:"Tell me about the role",href:"/contact?intent=hiring"},
