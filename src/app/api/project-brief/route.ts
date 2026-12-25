@@ -2,6 +2,7 @@ import {randomUUID} from "node:crypto";
 import {isIP} from "node:net";
 import {createSubmissionStore,readStoreConfig,storeConfigIssue,SubmissionStoreHttpError,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
 import {submissionHtml} from "@/content/submission-html";
+import {isReadingRoomSlug} from "@/content/reading-rooms";
 import {needs,scopes,stages,submissionTitles,submissionText,isDirectSubmission,type SubmissionDocument,type SubmissionKind} from "@/content/submission";
 
 export const runtime="nodejs";
@@ -61,14 +62,15 @@ function valid(data:unknown):{doc:SubmissionDocument;requestId:string}|null{
  const v=data as Record<string,unknown>;
  if(v.website!==""||typeof v.requestId!=="string"||!uuidPattern.test(v.requestId))return null;
  const kind=v.kind as SubmissionKind;
- if(!["quote","consultation","message","contact","hiring","cv"].includes(kind))return null;
+ if(!["quote","consultation","message","contact","hiring","cv","access"].includes(kind))return null;
  if(isDirectSubmission(kind)){
-  const name=string(v.name,100),email=string(v.email,254),goal=string(v.goal,kind==="cv"?500:1500);
+  const name=string(v.name,100),email=string(v.email,254),goal=string(v.goal,kind==="cv"||kind==="access"?500:1500);
   if(!name||!email||!goal||!emailPattern.test(email)||/[\r\n]/.test(name)||/[\r\n]/.test(email))return null;
-  if(kind==="cv"){
+  if(kind==="access"&&!isReadingRoomSlug(v.scope))return null;
+  if(kind==="cv"||kind==="access"){
    const organization=string(v.organization??"",150,false);
    if(organization===null||/[\r\n]/.test(organization))return null;
-   return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,organization,message:""},requestId:v.requestId.toLowerCase()};
+   return {doc:{kind,scope:kind==="access"?String(v.scope):"",stage:"",need:"",goal,name,email,organization,message:""},requestId:v.requestId.toLowerCase()};
   }
   return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,message:""},requestId:v.requestId.toLowerCase()};
  }

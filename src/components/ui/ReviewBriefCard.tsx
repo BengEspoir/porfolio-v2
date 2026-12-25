@@ -31,7 +31,7 @@ export function ReviewBriefCard({document:doc,onEdit,complete=false}:{document:S
     {doc.message?.trim()&&<div className={r.extra}><span>Additional information</span><p>{doc.message}</p></div>}
    </section>
    <section className={r.block}><SectionTitle number="03" title={consultation?"The next conversation.":"How we’ll continue."} edit="Edit follow-up choice" onEdit={edit(5)}/>
-    <div className={r.nextCard}><div className={r.nextArt} aria-hidden="true"><span>{consultation?"↗":"→"}</span></div><div className={r.nextCopy}><h5>{consultation?"Discovery conversation":submissionTitles[doc.kind]}</h5><p>{consultation?"Not booked yet":"Email request"}</p><small>{consultation?"No date or time is confirmed. Scheduling is not connected yet.":"Your request will be reviewed by Beng Espoir."}</small></div></div>
+    <div className={r.nextCard}><div className={r.nextArt} aria-hidden="true"><span>{consultation?"↗":"→"}</span></div><div className={r.nextCopy}><h5>{consultation?"Discovery conversation":submissionTitles[doc.kind]}</h5><p>{consultation?"Not booked yet":"Email request"}</p><small>{consultation?"No date or time is confirmed. Complete a separate booking to confirm an appointment.":"Your request will be reviewed by Beng Espoir."}</small></div></div>
    </section>
    {hasDetails?<section className={r.block}><SectionTitle number="04" title="Your details." edit="Edit contact details" onEdit={edit(7)}/><div className={r.person}><span className={r.initials} aria-hidden="true">{initials}</span><div><p>{doc.name}</p><span>{doc.email}</span></div></div></section>:<p className={r.detailHint}>You’ll add your contact details in the next step.</p>}
   </div>
