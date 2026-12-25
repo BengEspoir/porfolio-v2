@@ -11,3 +11,18 @@ test("original light design remains fixed even with dark device preferences",asy
  await page.goto("/about");
  await expect(page).toHaveTitle("About - Beng Espoir");
 });
+
+test("public homepage exposes professional social metadata and PNG thumbnail",async({page,request})=>{
+ await page.goto("/");
+ await expect(page).toHaveTitle("Beng Espoir - Product Designer & Software Engineer");
+ await expect(page.locator('meta[name="description"]')).toHaveAttribute("content","Product Designer and Software Engineer building web and mobile products, from idea and design to development. Explore my work, case studies and experience.");
+ await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content","Beng Espoir - Product Designer & Software Engineer");
+ await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content","https://bengespoir.vercel.app/social-preview-v1.png");
+ await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content","summary_large_image");
+ const preview=await request.get("/social-preview-v1.png");
+ expect(preview.ok()).toBeTruthy();
+ expect(preview.headers()["content-type"]).toContain("image/png");
+ const png=await preview.body();
+ expect(png.readUInt32BE(16)).toBe(1200);
+ expect(png.readUInt32BE(20)).toBe(630);
+});
