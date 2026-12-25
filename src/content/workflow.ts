@@ -1,109 +1,262 @@
-/** The owner's workflow stages and existing portfolio stack. */
-export const workflow=[
+/** Documented portfolio workflow, not a claim of equal proficiency in every tool.
+ * Research sources and tools with missing verified marks use named word tiles.
+ */
+export type WorkflowTool={slug:string;label:string;icon:string|null;note:string};
+export type WorkflowStage={id:"research"|"design"|"development";title:string;copy:string;tools:readonly WorkflowTool[]};
+export const workflow:readonly WorkflowStage[]=[
   {
     "id": "research",
     "title": "Research",
-    "copy": "Understand the problem, investigate the evidence and organize what we learn.",
+    "copy": "Understand the people, compare patterns and challenge assumptions.",
     "tools": [
       {
         "slug": "claude",
         "label": "Claude",
-        "hasLogo": true
+        "icon": "claude",
+        "note": ""
       },
       {
         "slug": "chatgpt",
         "label": "ChatGPT",
-        "hasLogo": true
+        "icon": "chatgpt",
+        "note": ""
+      },
+      {
+        "slug": "gemini",
+        "label": "Gemini",
+        "icon": "gemini",
+        "note": ""
       },
       {
         "slug": "google",
         "label": "Google",
-        "hasLogo": true
+        "icon": "google",
+        "note": ""
+      },
+      {
+        "slug": "mobbin",
+        "label": "Mobbin",
+        "icon": null,
+        "note": "Design references"
+      },
+      {
+        "slug": "uxtools",
+        "label": "UX Tools",
+        "icon": null,
+        "note": "Learning and exercises"
       }
     ]
   },
   {
     "id": "design",
     "title": "Design",
-    "copy": "Turn insights into visual concepts, interfaces, prototypes and reusable systems.",
+    "copy": "Turn what I learn into interfaces, visual assets and reusable systems.",
     "tools": [
       {
         "slug": "figma",
         "label": "Figma",
-        "hasLogo": true
+        "icon": "figma",
+        "note": "Using and developing proficiency"
       },
       {
         "slug": "illustrator",
         "label": "Illustrator",
-        "hasLogo": true
+        "icon": "illustrator",
+        "note": ""
       },
       {
         "slug": "photoshop",
         "label": "Photoshop",
-        "hasLogo": true
+        "icon": "photoshop",
+        "note": ""
+      },
+      {
+        "slug": "hugeicons",
+        "label": "Hugeicons",
+        "icon": null,
+        "note": "Interface icon library"
       }
     ]
   },
   {
     "id": "development",
     "title": "Development",
-    "copy": "Build interfaces, connect the system and test the experience across platforms.",
+    "copy": "Build, integrate, test and deploy the experience.",
     "tools": [
       {
         "slug": "html5",
         "label": "HTML",
-        "hasLogo": true
+        "icon": "html5",
+        "note": ""
       },
       {
         "slug": "css3",
         "label": "CSS",
-        "hasLogo": true
+        "icon": "css3",
+        "note": ""
       },
       {
         "slug": "javascript",
         "label": "JavaScript",
-        "hasLogo": true
+        "icon": "javascript",
+        "note": ""
+      },
+      {
+        "slug": "typescript",
+        "label": "TypeScript",
+        "icon": "typescript",
+        "note": ""
       },
       {
         "slug": "react",
         "label": "React",
-        "hasLogo": true
+        "icon": "react",
+        "note": ""
       },
       {
         "slug": "tailwindcss",
         "label": "Tailwind CSS",
-        "hasLogo": true
+        "icon": "tailwindcss",
+        "note": ""
+      },
+      {
+        "slug": "nextjs",
+        "label": "Next.js",
+        "icon": "nextjs",
+        "note": "AI-assisted development"
+      },
+      {
+        "slug": "vuejs",
+        "label": "Vue.js",
+        "icon": "vuejs",
+        "note": "AI-assisted development"
+      },
+      {
+        "slug": "php",
+        "label": "PHP",
+        "icon": "php",
+        "note": ""
+      },
+      {
+        "slug": "c",
+        "label": "C",
+        "icon": "c",
+        "note": ""
+      },
+      {
+        "slug": "cplusplus",
+        "label": "C++",
+        "icon": "cplusplus",
+        "note": ""
+      },
+      {
+        "slug": "python",
+        "label": "Python",
+        "icon": "python",
+        "note": "AI-assisted development"
       },
       {
         "slug": "nodejs",
         "label": "Node.js",
-        "hasLogo": true
+        "icon": "nodejs",
+        "note": "AI-assisted development"
       },
       {
         "slug": "express",
         "label": "Express",
-        "hasLogo": true
+        "icon": "express",
+        "note": "AI-assisted development"
+      },
+      {
+        "slug": "postgresql",
+        "label": "PostgreSQL / SQL",
+        "icon": "postgresql",
+        "note": ""
+      },
+      {
+        "slug": "supabase",
+        "label": "Supabase",
+        "icon": "supabase",
+        "note": ""
       },
       {
         "slug": "androidstudio",
         "label": "Android Studio",
-        "hasLogo": true
+        "icon": "androidstudio",
+        "note": ""
       },
       {
         "slug": "wordpress",
         "label": "WordPress",
-        "hasLogo": true
+        "icon": "wordpress",
+        "note": ""
       },
       {
         "slug": "git",
         "label": "Git",
-        "hasLogo": true
+        "icon": "git",
+        "note": ""
       },
       {
         "slug": "github",
         "label": "GitHub",
-        "hasLogo": true
+        "icon": "github",
+        "note": ""
+      },
+      {
+        "slug": "codex",
+        "label": "Codex",
+        "icon": "chatgpt",
+        "note": "AI coding and debugging agent"
+      },
+      {
+        "slug": "chrome",
+        "label": "Chrome",
+        "icon": "chrome",
+        "note": "Browser testing and debugging"
+      },
+      {
+        "slug": "postman",
+        "label": "Postman",
+        "icon": "postman",
+        "note": ""
+      },
+      {
+        "slug": "zap",
+        "label": "OWASP ZAP",
+        "icon": null,
+        "note": "Security testing"
+      },
+      {
+        "slug": "cloudinary",
+        "label": "Cloudinary",
+        "icon": "cloudinary",
+        "note": ""
+      },
+      {
+        "slug": "openrouter",
+        "label": "OpenRouter",
+        "icon": "openrouter",
+        "note": ""
+      },
+      {
+        "slug": "fapshi",
+        "label": "Fapshi",
+        "icon": null,
+        "note": "Payment sandbox testing"
+      },
+      {
+        "slug": "resend",
+        "label": "Resend",
+        "icon": "resend",
+        "note": "Portfolio email delivery"
+      },
+      {
+        "slug": "vercel",
+        "label": "Vercel",
+        "icon": "vercel",
+        "note": ""
       }
     ]
   }
-] as const;
+];

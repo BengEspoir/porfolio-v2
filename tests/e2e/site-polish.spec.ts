@@ -17,6 +17,7 @@ test("About reuses timeline and the toolkit stages switch",async({page})=>{
  await workflow.getByRole("button",{name:/Design/}).focus();
  await expect(workflow.getByRole("button",{name:/Design/})).toHaveAttribute("aria-pressed","true");
  await expect(workflow.locator('[data-group="design"]')).toHaveAttribute("data-active","true");
+ await workflow.getByText("Explore all the tools").click();
  await expect(workflow.getByRole("list",{name:"Design tools"})).toContainText("Photoshop");
  await workflow.getByRole("button",{name:/Development/}).click();
  await expect(workflow.locator('[data-group="design"]')).toHaveAttribute("data-active","false");
