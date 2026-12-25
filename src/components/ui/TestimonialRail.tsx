@@ -128,7 +128,7 @@ export function TestimonialRail(){
   return testimonials.map((t,i)=><article key={set+"-"+t.name} className={s.testimonial} data-quote-set={set} data-quote-index={i} aria-hidden={clone?true:undefined}>
    <div className={s.testimonialSurface} data-quote-surface>
     <div className={s.testimonialPerson}><div className={s.testimonialAvatar}><Artwork name={t.portrait+".webp"}/></div><div><strong>{t.name}</strong><span>{t.role}</span></div></div>
-    {t.paraphrased?<p className={s.testimonialParaphrase}>Paraphrased feedback</p>:<div className={s.rating} aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span> 5.0</div>}
+    {t.paraphrased&&t.rating!==5?<p className={s.testimonialParaphrase}>Paraphrased feedback</p>:<div className={s.rating} aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span> 5.0</div>}
     <blockquote>{t.paraphrased?t.quote:"“"+t.quote+"”"}</blockquote>
    </div>
   </article>);
