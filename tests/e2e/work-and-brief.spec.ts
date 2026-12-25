@@ -1,4 +1,5 @@
 import {expect,test} from "@playwright/test";
+import {consultationBookingUrl} from "../../src/content/consultation";
 test("all available project cards and source filters",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/work");
  const zoro=await page.getByRole("link",{name:"Read Zoro Bids case study"}).count();
@@ -21,6 +22,9 @@ test("six-step branch and honest message review",async({page})=>{
  await expect(page.getByRole("heading",{name:"Check your brief"})).toBeVisible();await page.getByRole("button",{name:"Add contact details"}).click();
  await page.getByLabel("Name",{exact:true}).fill("Sample person");await page.getByLabel("Email",{exact:true}).fill("sample@example.com");await page.getByRole("button",{name:"Review message"}).click();
  await expect(page.getByRole("heading",{name:"Message prepared"})).toBeVisible();await expect(page.getByRole("button",{name:"Send request"})).toBeEnabled();await page.getByRole("button",{name:"Send request"}).click();await expect(page.getByRole("heading",{name:"Request sent"})).toBeVisible();await expect(page.getByText("Your consultation request was accepted for email delivery. No meeting has been booked.")).toBeVisible();
+ const booking=page.getByRole("link",{name:"Choose an available time",exact:true});
+ if(consultationBookingUrl(process.env.PORTFOLIO_CONSULTATION_BOOKING_URL))await expect(booking).toHaveAttribute("href","/consultation");
+ else await expect(booking).toHaveCount(0);
 });
 test("desktop trust waits for pointer and spreads",async({page},testInfo)=>{
  test.skip(testInfo.project.name!=="desktop","Fine pointer only");await page.goto("/");await page.mouse.move(0,0);
