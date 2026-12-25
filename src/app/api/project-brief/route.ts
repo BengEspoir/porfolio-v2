@@ -1,6 +1,6 @@
-import {createHash,randomUUID} from "node:crypto";
+import {randomUUID} from "node:crypto";
 import {isIP} from "node:net";
-import {createSubmissionStore,readStoreConfig,storeConfigured,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
+import {createSubmissionStore,readStoreConfig,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
 import {submissionHtml} from "@/content/submission-html";
 import {needs,scopes,stages,submissionTitles,submissionText,isDirectSubmission,type SubmissionDocument,type SubmissionKind} from "@/content/submission";
 
@@ -12,8 +12,8 @@ const previewSender="Beng Espoir Portfolio <onboarding@resend.dev>";
 const emailPattern=/^[^\s@<>(),;:"\\\[\]]+@[^\s@<>(),;:"\\\[\]]+\.[^\s@<>(),;:"\\\[\]]+$/;
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json=(body:object,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-/** Preview compatibility is retained; production requires a verified, explicitly
- * enabled durable store and an owner-configured verified sender. */
+/** Both preview and production require durable storage; production additionally
+ * requires a verified sender and explicit owner activation. */
 function configuration(){
  const environment=process.env.VERCEL_ENV as SubmissionEnvironment|undefined;
  const inbox=process.env.PORTFOLIO_INBOX;
@@ -22,18 +22,17 @@ function configuration(){
  const key=environment==="preview"?(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY):process.env.RESEND_API_KEY;
  if(!key)return null;
  const store=readStoreConfig(process.env);
- const durableRequired=environment==="production"||storeConfigured(process.env);
- if(durableRequired&&!store)return null;
+ if(!store)return null;
  if(environment==="production"&&process.env.PORTFOLIO_PUBLIC_SUBMISSIONS_ENABLED!=="true")return null;
  const from=process.env.PORTFOLIO_RESEND_FROM;
  if(environment==="production"&&(!from||!emailPattern.test(from)||/@(?:[^@.]+\.)*resend\.dev$/i.test(from)))return null;
  const sender=from&&emailPattern.test(from)?"Beng Espoir Portfolio <"+from+">":previewSender;
- return {environment,inbox,key,sender,store:store?createSubmissionStore(store):null};
+ return {environment,inbox,key,sender,store:createSubmissionStore(store)};
 }
 export async function GET(){
  const config=configuration();
  if(!config)return json({available:false});
- try{return json({available:config.store?await config.store.ready():true});}
+ try{return json({available:await config.store.ready()});}
  catch{return json({available:false});}
 }
 function string(v:unknown,max:number,required=true){
@@ -72,20 +71,6 @@ async function body(req:Request):Promise<unknown>{
   return JSON.parse(out+decoder.decode());
  }finally{reader.releaseLock();}
 }
-// Best-effort per-instance guard, in addition to protected preview and
-// Resend's 24-hour idempotency. Not a distributed production rate limiter.
-const buckets=new Map<string,{count:number;until:number}>();
-function permit(req:Request){
- const now=Date.now();
- for(const [k,v] of buckets)if(v.until<=now)buckets.delete(k);
- const source=(req.headers.get("x-vercel-forwarded-for")||req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
- const key=createHash("sha256").update(source).digest("hex"),limit=5;
- const old=buckets.get(key);
- if(old&&old.count>=limit)return false;
- if(!old&&buckets.size>=500)return false;
- buckets.set(key,old?{count:old.count+1,until:old.until}:{count:1,until:now+600000});
- return true;
-}
 export async function POST(req:Request){
  const config=configuration();
  if(!config)return json({ok:false,error:"Email submission is not available yet."},503);
@@ -96,8 +81,7 @@ export async function POST(req:Request){
  const parsed=valid(input);
  if(!parsed)return json({ok:false,error:"Please review your project and contact details."},400);
  const {doc,requestId}=parsed;
- if(config.store){
-  // Only trust Vercel's overwritten client-IP header; fail closed if it is absent.
+ // Only trust Vercel's overwritten client-IP header; fail closed if it is absent.
   const ip=req.headers.get("x-vercel-forwarded-for")?.trim();
   if(!ip||!isIP(ip))return json({ok:false,error:"Submission could not be verified. Please use a direct contact option."},503);
   try{
@@ -114,14 +98,6 @@ export async function POST(req:Request){
    console.warn("Portfolio durable submission unavailable");
    return json({ok:false,error:"Submission could not be confirmed. Please retry the same request later."},503);
   }
- }
- // Existing protected-preview-only fallback. Production cannot reach this path.
- if(config.environment!=="preview")return json({ok:false,error:"Email submission is not available yet."},503);
- if(!permit(req))return json({ok:false,error:"Too many attempts. Please try again in a few minutes."},429);
- const idem="portfolio-brief/"+createHash("sha256").update(requestId+JSON.stringify(doc)).digest("hex");
- const result=await sendEmail(config,doc,idem);
- if(result.ok)return json({ok:true});
- return json({ok:false,error:result.failure==="rate_limited"?"The email service is busy. Please retry shortly.":"Sending could not be confirmed. Please retry the same request."},result.failure==="rate_limited"?429:502);
 }
 async function sendEmail(config:{key:string;inbox:string;sender:string},doc:SubmissionDocument,idem:string):Promise<DeliveryOutcome>{
  try{
