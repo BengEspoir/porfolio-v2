@@ -57,5 +57,5 @@ begin
  on conflict(bucket_key,window_start) do update set count=50;
  if public.portfolio_claim_submission('production',gen_random_uuid(),gen_random_uuid(),doc,repeat('2',64),repeat('3',64))<>'limited' then raise exception 'Global cap not enforced'; end if;
 end;
-$;
+$$;
 rollback;
