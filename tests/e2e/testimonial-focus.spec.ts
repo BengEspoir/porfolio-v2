@@ -6,7 +6,8 @@ test("four distinct testimonials, correct source attribution and equal base geom
  await expect(cards).toHaveCount(4);
  await expect(cards.first()).toContainText("Engr. Yuyen Kiniben Tanlaka");
  await expect(cards.first()).toContainText("Grace Branding");
- await expect(cards.first()).toContainText("Paraphrased feedback");
+ await expect(cards.first()).not.toContainText("Paraphrased feedback");
+ await expect(cards.first().locator('[aria-label="5 out of 5 stars"]')).toContainText("5.0");
  await expect(cards.first()).toContainText("Mazal Cosmetics");
  await expect(cards.first().locator('img')).toHaveAttribute("src",/mentor-1/);
  await expect(rail.getByRole("group",{name:"Choose testimonial"}).getByRole("button")).toHaveCount(4);
