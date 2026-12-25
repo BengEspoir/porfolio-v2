@@ -1,4 +1,5 @@
 import {isDirectSubmission,submissionTitles,type SubmissionDocument} from "./submission";
+import {isReadingRoomSlug,readingRooms} from "./reading-rooms";
 
 /** Separate inbox design: conservative email tables and inline styles.
  * User-supplied content is escaped; no remote assets or scripts are required.
@@ -21,7 +22,7 @@ export function submissionHtml(doc:SubmissionDocument){
  const identity='<table role="presentation" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:34px;height:34px;border-radius:17px;background:#1769FF;text-align:center;color:white;font-family:'+font+';font-size:24px;font-weight:bold">E</td><td style="padding-left:10px;color:white;font-family:'+font+';font-size:15px;font-weight:bold;letter-spacing:1px">BENG ESPOIR</td></tr></tbody></table>';
  const cover='<tr><td style="background:'+ink+';padding:28px 28px 32px;border-top:7px solid #1769FF">'+identity+p("PORTFOLIO / NEW SUBMISSION",label+"color:#B4CFFF;margin-top:28px;margin-bottom:9px;")+p(title,base+"font-size:38px;font-weight:bold;line-height:41px;letter-spacing:-1.5px;color:white;margin-bottom:14px;")+p(doc.name?"From "+doc.name:"A new conversation starts here.",base+"font-size:15px;line-height:23px;color:#DDE6F4;")+'</td></tr>';
  const contact=section(heading(direct?"02":consultation?"04":"03","Contact details.")+field("Name",doc.name??"")+p("Email",label+"margin-bottom:5px;")+p(doc.email??"",value+"font-weight:bold;"),paper);
- const content=direct?section(heading("01","Message.")+box(p(doc.goal,value),soft))+contact:
+ const content=direct?section(heading("01",doc.kind==="access"?"Reason for access.":doc.kind==="cv"?"Role or opportunity.":"Message.")+box(p(doc.goal,value),soft)+(doc.kind==="access"?field("Project",isReadingRoomSlug(doc.scope)?readingRooms[doc.scope].title:doc.scope)+p("Pending owner approval. No access has been granted.",value):"")+((doc.kind==="cv"||doc.kind==="access")&&doc.organization?field("Organization",doc.organization):""))+contact:
  section(heading("01","The project.")+box(field("Area of work",doc.scope)+field("Starting point",doc.stage)+p("Support needed",label+"margin-bottom:5px;")+p(doc.need,value+"font-weight:bold;"),paper))+
  section(heading("02","What should change?")+box(p(doc.goal,value+"font-size:18px;line-height:28px;"),soft)+(doc.message?.trim()?p("Additional information",label+"margin-top:20px;margin-bottom:7px;")+p(doc.message,value):""))+
  (consultation?section(heading("03","Consultation.")+box(p("Not booked yet",base+"color:"+blue+";font-size:18px;line-height:25px;font-weight:bold;margin-bottom:7px;")+p("This is a consultation request. No date or time has been confirmed.",value),soft)):"")+contact;

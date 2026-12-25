@@ -128,3 +128,39 @@
 }
 .briefPanel,.briefFields,.briefField,.briefActions>*{min-inline-size:0;max-inline-size:100%;}
 @media(max-width:380px){.briefPanel{padding:16px;}.briefActions{gap:9px;}.briefActions>*{white-space:normal;}}
+
+/* Context is separate from product type: professional, academic and independent
+   work use the existing pill family without adding new card treatments. */
+.contextFilters{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px;min-width:0;}
+.contextFilters>p{font:600 13px/1.4 var(--be-font-body);color:var(--be-muted);margin:0 4px 0 0;}
+.emptyProjects{padding:clamp(24px,4vw,48px);background:var(--be-white);border-radius:24px;}
+.emptyProjects h2{font:700 clamp(25px,3vw,38px)/1.1 var(--be-font-display);letter-spacing:-.04em;margin:0 0 12px;}
+.emptyProjects p{color:var(--be-muted);margin:0 0 20px;}
+@media(max-width:600px){.contextFilters{gap:8px;margin-bottom:18px;}.contextFilters>p{width:100%;}.contextFilters .filterGroup a{min-height:44px;}}
+
+/* Dashboard-specific directory cards reuse the original glass overlay, with
+   the authentic full screenshot contained rather than a mismatched phone. */
+.artwork[data-dashboard="true"]{grid-template-rows:auto auto;gap:10px;min-block-size:0;height:auto;background:color-mix(in srgb,var(--project-accent) 13%,white);}
+.dashboardMockup{position:relative;min-width:0;width:100%;height:clamp(200px,24vw,330px);border-radius:14px;overflow:hidden;background:rgb(255 255 255/.56);transition:translate 480ms var(--be-motion-ease);}
+.dashboardMockup img{object-fit:contain;object-position:center;}
+.artwork[data-dashboard="true"] .glass{grid-row:2;margin:0;min-width:0;}
+.project:hover .dashboardMockup,.project:focus-visible .dashboardMockup{translate:0 -3px;}
+@media(max-width:760px){.dashboardMockup{height:clamp(190px,60vw,320px);}.artwork[data-dashboard="true"]{padding:12px;}}
+@media(prefers-reduced-motion:reduce){.dashboardMockup{transition:none!important;translate:none!important;}}
+
+/* Mobile filter shows real phone journeys instead of web/dashboard art. */
+.artwork[data-mobile-journey="true"]{grid-template-rows:auto auto;gap:12px;min-block-size:0;height:auto;background:color-mix(in srgb,var(--project-accent) 10%,white);}
+.mobilePreview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2vw,14px);align-items:center;padding:clamp(10px,1.7vw,24px) 5%;min-width:0;height:clamp(235px,27vw,370px);}
+.mobilePreview[data-count="1"]{grid-template-columns:minmax(0,1fr);padding:4px 8%;}
+.mobilePreview[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:16%;}
+.mobilePreviewScreen{position:relative;min-width:0;width:100%;height:100%;min-height:0;transition:translate 420ms var(--be-motion-ease);}
+.mobilePreviewScreen img{object-fit:contain;object-position:center;filter:drop-shadow(0 6px 12px #1717171c);}
+.project:hover .mobilePreviewScreen,.project:focus-visible .mobilePreviewScreen{translate:0 -4px;}
+.artwork[data-mobile-journey="true"] .glass{grid-row:2;margin:0;min-width:0;}
+.journeyIntro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0 20px;}
+.journeyIntro>div{flex:1 1 260px;min-width:0;}
+.journeyIntro h2{font:700 clamp(25px,3.3vw,38px)/1.1 var(--be-font-display);letter-spacing:-.04em;margin:0 0 8px;}
+.journeyIntro p{font:400 14px/1.6 var(--be-font-body);color:var(--be-muted);max-width:710px;margin:0;}
+.journeyIntro>span{flex:none;border-radius:999px;padding:8px 13px;background:var(--be-soft-blue);color:var(--be-action);font:600 12px/1.2 var(--be-font-body);}
+@media(max-width:760px){.mobilePreview{height:clamp(205px,64vw,340px);padding-inline:3%;}.artwork[data-mobile-journey="true"]{padding:12px;}.journeyIntro{gap:9px;}}
+@media(prefers-reduced-motion:reduce){.mobilePreviewScreen{transition:none!important;translate:none!important;}}

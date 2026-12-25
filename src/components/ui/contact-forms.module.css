@@ -30,3 +30,34 @@
 .error{color:#8e2525;font-size:13px;line-height:1.5;}
 @media(max-width:600px){.dialog{padding:45px 24px 24px;border-radius:24px;}.close{top:10px;right:10px;width:40px;height:40px;}.form{gap:14px;}}
 @media(max-width:350px){.dialog{padding-inline:18px;}.dialog h2{font-size:29px;}}
+
+/* The dedicated CV route uses the established form, review and action primitives. */
+.cvLayout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr);align-items:start;gap:clamp(20px,4vw,56px);max-width:1050px;margin-bottom:clamp(44px,8vw,100px);}
+.cvPanel,.cvAside{min-inline-size:0;border-radius:26px;padding:clamp(22px,4vw,40px);}
+.cvPanel{background:var(--be-white);box-shadow:var(--be-shadow-soft);}
+.cvPanel h2,.cvAside h2,.cvShortcut h2{font:700 clamp(24px,3vw,34px)/1.1 var(--be-font-display);letter-spacing:-.04em;margin:0 0 14px;overflow-wrap:break-word;}
+.cvPanel h2:focus{outline:none;}
+.cvPanel .kicker{margin-bottom:10px;}
+.cvPanel .simpleReview{background:var(--be-paper);}
+.cvPanel .actions>*{max-inline-size:100%;white-space:normal;}
+.cvPanel .form p:last-of-type{margin-top:0;}
+.cvAside{background:var(--be-ink);color:var(--be-white);}
+.cvAside p{font:400 15px/1.65 var(--be-font-body);color:#DDE6F4;margin:0 0 16px;}
+.cvAside p:last-child{margin-bottom:0;}
+.cvAside .kicker{color:#B4CFFF;}
+.cvFallback{margin-top:24px;padding-top:16px;border-top:1px solid #17171715;}
+.cvFallback p{font-size:14px;line-height:1.6;color:var(--be-muted);margin:0 0 12px;}
+.cvShortcut{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:32px 0 0;padding:24px 30px;border-radius:24px;background:var(--be-white);box-shadow:var(--be-shadow-soft);}
+.cvShortcut h2{font-size:24px;margin-bottom:8px;}
+.cvShortcut p{font-size:15px;line-height:1.6;color:var(--be-muted);margin:0;}
+@media(max-width:740px){.cvLayout{grid-template-columns:minmax(0,1fr);}.cvPanel,.cvAside,.cvShortcut{border-radius:22px;padding:22px;}}
+@media(max-width:350px){.cvPanel,.cvAside,.cvShortcut{padding:18px;}}
+
+/* Two visible segments make the entire request length clear before entry. */
+.cvProgress{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;}
+.cvProgressLabel{font:700 12px/1.5 var(--be-font-body);letter-spacing:.045em;color:var(--be-action);text-transform:uppercase;white-space:nowrap;}
+.cvProgressTrack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:0 1 112px;min-width:64px;}
+.cvProgressTrack>span{display:block;height:5px;border-radius:999px;background:#C4CDD9;}
+.cvProgressTrack>span[data-state="complete"]{background:#83AFFF;}
+.cvProgressTrack>span[data-state="current"]{background:var(--be-action);}
+.cvProgress[aria-valuetext="Completed, 2 of 2 steps"] .cvProgressTrack>span{background:var(--be-action);}

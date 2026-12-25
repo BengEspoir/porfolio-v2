@@ -69,3 +69,61 @@ if(extra){
  console.log("Prepared "+extensionNames.size+" verified extended project artwork files.");
 }else console.log("Extended artwork not uploaded yet; source-ready directory fallback enabled.");
 await writeFile(resolve("src/content/extended-artwork.ts"),"export const extendedArtworkReady:boolean="+Boolean(extra)+";\n");
+
+/* Optional unified third bundle: only verified original artwork may be extracted.
+   The current deployed site remains intact before the owner uploads it. */
+const caseArchive="BE-Case-Study-Dashboards-Artwork.zip";
+const caseHash="778828240523eeca30e62f852d304ba7f00483972b0fbd581de694e0f7dc0da5";
+const caseNames=new Set(["oneplace-01-mobile-early-design.webp","oneplace-02-mobile-redesign.webp","oneplace-03-public-home.webp","oneplace-04-marketplace-discovery.webp","oneplace-05-manufacturer-sourcing.webp","oneplace-06-regional-sourcing.webp","oneplace-07-orders-empty.webp","oneplace-08-orders-shipped.webp","oneplace-09-messages-empty.webp","oneplace-10-store-reviews.webp","vyroq-dashboard-light.webp","vyroq-dashboard-dark.webp","agriculnet-dashboard-farmer.webp","agriculnet-dashboard-buyer.webp","agriculnet-dashboard-reseller.webp","agriculnet-dashboard-admin.webp","oneplace-dashboard.webp","zoro-bids-dashboard.webp"]);
+const caseDocs=new Set(["manifest.json","README.md"]);
+let cases=null;
+try{cases=await readFile(caseArchive);}catch(error){if(error.code!=="ENOENT")throw error;}
+if(cases){
+ if(createHash("sha256").update(cases).digest("hex")!==caseHash)throw new Error("Case study artwork integrity check failed. Use the approved archive.");
+ const remaining=new Set([...caseNames].map(n=>"public/media/"+n).concat([...caseDocs]));
+ let o=0;
+ while(o+30<=cases.length&&cases.readUInt32LE(o)===0x04034b50){
+  const flags=cases.readUInt16LE(o+6),method=cases.readUInt16LE(o+8),packed=cases.readUInt32LE(o+18),size=cases.readUInt32LE(o+22),nl=cases.readUInt16LE(o+26),xl=cases.readUInt16LE(o+28);
+  const name=cases.subarray(o+30,o+30+nl).toString("utf8"),start=o+30+nl+xl,end=start+packed;
+  if((flags&9)!==0||!remaining.has(name)||end>cases.length||size>8_000_000)throw new Error("Unexpected case artwork entry: "+name);
+  const data=method===0?cases.subarray(start,end):method===8?inflateRawSync(cases.subarray(start,end),{maxOutputLength:8_000_000}):null;
+  if(!data||data.length!==size)throw new Error("Invalid case artwork: "+name);
+  if(name.startsWith("public/media/")){
+   const leaf=name.slice(13),dest=resolve(output,leaf);
+   if(!caseNames.has(leaf)||dirname(dest)!==output)throw new Error("Unsafe case asset path");
+   await writeFile(dest,data);
+  }
+  remaining.delete(name);o=end;
+ }
+ if(remaining.size)throw new Error("Missing case artwork entries: "+[...remaining].join(", "));
+ console.log("Prepared "+caseNames.size+" verified case-study and dashboard artworks.");
+}else console.log("Unified case-study artwork not uploaded; preserving existing gallery fallback.");
+await writeFile(resolve("src/content/case-artwork.ts"),"export const caseStudyArtworkReady:boolean="+Boolean(cases)+";\n");
+
+/* Source mobile concept screens, separate from the desktop dashboards. */
+const mobileArchive="BE-Mobile-Journey-Artwork.zip";
+const mobileHash="cc1b9053c676e02391e8f7f50773d9448ed42429f84e2255a5a8e6a1fbe2a013";
+const mobileNames=new Set(["agriculnet-ios-welcome.webp","agriculnet-ios-role.webp","agriculnet-ios-buyer-account.webp","agriculnet-ios-buyer-verification.webp","agriculnet-ios-marketplace.webp","agriculnet-ios-quote.webp","agriculnet-ios-farmer-account.webp","agriculnet-ios-list-harvest.webp","agriculnet-ios-scan-id.webp","agriculnet-ios-face-check.webp","agriculnet-android-welcome.webp","agriculnet-android-role.webp","agriculnet-android-buyer-account.webp","agriculnet-android-buyer-verification.webp","agriculnet-android-marketplace.webp","agriculnet-android-quote.webp","agriculnet-android-farmer-account.webp","agriculnet-android-list-harvest.webp","agriculnet-android-scan-id.webp","agriculnet-android-face-check.webp"]);
+let mobileBundle=null;
+try{mobileBundle=await readFile(mobileArchive);}catch(error){if(error.code!=="ENOENT")throw error;}
+if(mobileBundle){
+ if(createHash("sha256").update(mobileBundle).digest("hex")!==mobileHash)throw new Error("Mobile journey artwork integrity check failed.");
+ const remaining=new Set([...mobileNames].map(n=>"public/media/"+n).concat(["manifest.json","README.md"]));
+ let o=0;
+ while(o+30<=mobileBundle.length&&mobileBundle.readUInt32LE(o)===0x04034b50){
+  const flags=mobileBundle.readUInt16LE(o+6),method=mobileBundle.readUInt16LE(o+8),packed=mobileBundle.readUInt32LE(o+18),size=mobileBundle.readUInt32LE(o+22),nl=mobileBundle.readUInt16LE(o+26),xl=mobileBundle.readUInt16LE(o+28);
+  const name=mobileBundle.subarray(o+30,o+30+nl).toString("utf8"),start=o+30+nl+xl,end=start+packed;
+  if((flags&9)!==0||!remaining.has(name)||end>mobileBundle.length||size>8_000_000)throw new Error("Unexpected mobile artwork entry: "+name);
+  const data=method===0?mobileBundle.subarray(start,end):method===8?inflateRawSync(mobileBundle.subarray(start,end),{maxOutputLength:8_000_000}):null;
+  if(!data||data.length!==size)throw new Error("Invalid mobile artwork: "+name);
+  if(name.startsWith("public/media/")){
+   const leaf=name.slice(13),dest=resolve(output,leaf);
+   if(!mobileNames.has(leaf)||dirname(dest)!==output)throw new Error("Unsafe mobile asset path");
+   await writeFile(dest,data);
+  }
+  remaining.delete(name);o=end;
+ }
+ if(remaining.size)throw new Error("Missing mobile artwork entries: "+[...remaining].join(", "));
+ console.log("Prepared "+mobileNames.size+" verified mobile journey artworks.");
+}else console.log("Mobile journey artwork awaits upload; existing mobile previews retained.");
+await writeFile(resolve("src/content/mobile-artwork.ts"),"export const mobileJourneyArtworkReady:boolean="+Boolean(mobileBundle)+";\n");

@@ -677,7 +677,22 @@
 .caseActions{display:flex;gap:14px;flex-wrap:wrap;}
 
 .navShell{position:relative;width:var(--container);max-width:1238.4px;margin-inline:auto;isolation:isolate;}.navShell .nav{width:100%;margin-inline:0;z-index:2;}.navShell .winterOrnaments{top:calc(100% - 13px);right:18px;z-index:1;}@media(max-width:600px){.navShell .winterOrnaments{top:calc(100% - 8px);right:12px;}}
-.heroSideLeft .typedCopy .typedText,.heroSideLeft .typedCopy .typedLine{display:block;}.heroSideLeft .typedCopy .typedWord,.heroSideLeft .typedCopy .typedChar{display:inline-block;}.heroSideLeft .typedCopy .typedWord{white-space:nowrap;}:global(html[data-be-motion]) .heroSideLeft .typedCopy .typedChar{animation:beTypeCharacter 360ms var(--be-char-delay) cubic-bezier(.22,1,.36,1) backwards;}@keyframes beTypeCharacter{from{opacity:0;color:#8a9bb4;translate:0 4px;}to{opacity:1;color:var(--be-ink);translate:0 0;}}@media(prefers-reduced-motion:reduce){.typedChar{animation:none!important;}}
+/* Scroll-triggered actual typing. Hidden glyphs reserve their final layout;
+   no ghost text, no opacity floor, no instant completion after a fast swipe.
+   The existing role-title scroll progression and parent color/fade remain. */
+.heroSideLeft .typedCopy .typedText,.heroSideLeft .typedCopy .typedLine,.heroSideRight .typedCopy .typedText,.heroSideRight .typedCopy .typedLine{display:block;}
+.heroSideLeft .typedCopy .typedWord,.heroSideLeft .typedCopy .typedChar,.heroSideRight .typedCopy .typedWord,.heroSideRight .typedCopy .typedChar{display:inline-block;}
+.typedCopy .typedWord{white-space:nowrap;}
+@media(prefers-reduced-motion:no-preference){
+ .hero[data-hero-typing="pending"] .typedChar,.hero[data-hero-typing="typing"] .typedChar{visibility:hidden;opacity:0;translate:0 2px;}
+ .hero[data-hero-typing="typing"] .typedChar{animation:beHeroCharacter 150ms var(--be-char-delay,0ms) ease-out forwards;}
+}
+@keyframes beHeroCharacter{
+ from{visibility:visible;opacity:0;translate:0 2px;}
+ to{visibility:visible;opacity:1;translate:0 0;}
+}
+:global(html[data-be-motion-paused]) .hero .typedChar{visibility:visible!important;opacity:1!important;translate:none!important;animation:none!important;}
+@media(prefers-reduced-motion:reduce){.hero .typedChar{visibility:visible!important;opacity:1!important;translate:none!important;animation:none!important;}}
 @media(min-width:1001px){.footerLinks{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr) minmax(0,1fr);gap:clamp(22px,3vw,48px);}}
 .footerSocials{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:24px;}.socialCircle{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;color:white;background:rgb(255 255 255/.075);transition:background var(--be-motion-fast),translate var(--be-motion-fast);}.socialCircle svg{width:20px;height:20px;overflow:visible;}a.socialCircle:hover,a.socialCircle:focus-visible{background:var(--be-action);translate:0 -3px;}.socialCircle[data-unlinked="true"]{opacity:.52;}.footerWhatsApp{display:inline-flex;align-items:center;gap:10px;margin-top:20px;font-size:15px;min-height:32px;}.footerCopyright{margin-top:40px;padding-top:22px;border-top:1px solid #ffffff24;}.footerCopyright p{margin:0;color:#c4ccd8;font:400 13px/1.6 var(--be-font-body);}@media(prefers-reduced-motion:reduce){.socialCircle{transition:none;}}
 
@@ -775,3 +790,19 @@
 @media(max-width:350px){.testimonialSurface{padding:16px;}.testimonialSurface .testimonialPerson strong{font-size:14px;}.testimonialSurface .testimonialPerson span{font-size:11px;}.testimonialSurface blockquote{font-size:15px;}.testimonialSurface .testimonialAvatar{width:40px;height:40px;}}
 :global(html[data-be-motion-paused]) .testimonialSurface{transform:none!important;}
 @media(prefers-reduced-motion:reduce){.testimonialSurface{transform:none!important;}}
+
+/* Five authentic mobile screens together; individually inspectable.
+   The desktop gallery's single-image sizing must not constrain these tiles. */
+.caseGallery[data-source-layout="true"][data-sequence="true"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:clamp(12px,1.6vw,22px);padding:clamp(16px,2.5vw,30px);min-height:0;}
+.journeyScreen{min-width:0;margin:0;}
+.caseGallery[data-source-layout="true"][data-sequence="true"] .galleryImageButton{width:100%;max-width:100%;max-height:none;aspect-ratio:var(--gallery-ratio);border-radius:clamp(8px,1.2vw,16px);box-shadow:0 10px 24px #17171716;}
+.journeyScreen figcaption{margin:12px 0 0;font:600 clamp(11px,1.1vw,14px)/1.45 var(--be-font-body);color:var(--be-ink);overflow-wrap:anywhere;}
+.journeyScreen figcaption span{color:var(--be-action);font-size:.86em;}
+@media(max-width:1000px){.caseGallery[data-source-layout="true"][data-sequence="true"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}}
+@media(max-width:600px){.caseGallery[data-source-layout="true"][data-sequence="true"]{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:18px 12px;}.journeyScreen figcaption{margin-top:9px;}}
+
+/* Live storefront cases use the owner's existing artwork as a single editorial hero, not a multi-screen viewer. */
+.caseStorefront{margin:0;background:var(--be-soft-blue);border-radius:32px;padding:clamp(16px,3vw,32px);text-align:center;}
+.caseStorefront img{display:block;width:100%;height:auto;max-width:1100px;margin-inline:auto;border-radius:12px;box-shadow:var(--be-shadow-soft);}
+.caseStorefront figcaption{font-size:13px;line-height:1.5;color:var(--be-muted);margin-top:14px;}
+@media(max-width:600px){.caseStorefront{border-radius:22px;}.caseStorefront img{border-radius:8px;}}

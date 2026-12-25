@@ -9,7 +9,7 @@ import {ProjectCursor} from "@/components/site/MotionEnhancements";
 import { PortfolioMotionProvider } from "@/components/motion/PortfolioMotionProvider";
 
 export const metadata: Metadata = {
-  title: "Beng Espoir — Portfolio v2",
+  title: {default:"Beng Espoir - Portfolio",template:"%s - Beng Espoir"},
   description: "Portfolio development foundation. Not the public release.",
   robots: { index: false, follow: false },
 };

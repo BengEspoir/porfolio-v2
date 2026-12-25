@@ -1,8 +1,9 @@
 /** Shared submission model for the review screen and future transactional email.
  * No secrets, transport, booking claims or external requests in this module.
  */
-export type SubmissionKind="quote"|"consultation"|"message"|"contact"|"hiring";
-export function isDirectSubmission(kind:SubmissionKind){return kind==="contact"||kind==="hiring";}
+import {isReadingRoomSlug,readingRooms} from "./reading-rooms";
+export type SubmissionKind="quote"|"consultation"|"message"|"contact"|"hiring"|"cv"|"access";
+export function isDirectSubmission(kind:SubmissionKind){return kind==="contact"||kind==="hiring"||kind==="cv"||kind==="access";}
 export type SubmissionDocument={
  kind:SubmissionKind;
  scope:string;
@@ -11,15 +12,18 @@ export type SubmissionDocument={
  goal:string;
  name?:string;
  email?:string;
+ organization?:string;
  message?:string;
 };
 export const submissionTitles:Record<SubmissionKind,string>={
- quote:"Project quote request",consultation:"Consultation request",message:"Project inquiry",contact:"Direct message",hiring:"Hiring inquiry"
+ quote:"Project quote request",consultation:"Consultation request",message:"Project inquiry",contact:"Direct message",hiring:"Hiring inquiry",cv:"CV request",access:"Private project access request"
 };
 export function submissionKind(followup:string):SubmissionKind{
  return followup==="Request a quote"?"quote":followup==="Request a consultation"?"consultation":"message";
 }
 export function submissionText(doc:SubmissionDocument):string{
+ if(doc.kind==="access")return [submissionTitles.access,"","Project: "+(isReadingRoomSlug(doc.scope)?readingRooms[doc.scope].title:doc.scope),"Name: "+(doc.name??""),"Email: "+(doc.email??""),...(doc.organization?["Organization: "+doc.organization]:[]),"","Reason for access:",doc.goal,"","Access: Pending owner approval."].join("\n");
+ if(doc.kind==="cv")return [submissionTitles.cv,"","Name: "+(doc.name??""),"Email: "+(doc.email??""),...(doc.organization?["Organization: "+doc.organization]:[]),"","Role or opportunity:",doc.goal].join("\n");
  if(isDirectSubmission(doc.kind))return [submissionTitles[doc.kind],"","Name: "+(doc.name??""),"Email: "+(doc.email??""),"","Message:",doc.goal].join("\n");
  return [submissionTitles[doc.kind],"","Scope: "+doc.scope,"Starting point: "+doc.stage,"Requested support: "+doc.need,"","Project goal:",doc.goal,...(doc.name?["","Name: "+doc.name]:[]),...(doc.email?["Email: "+doc.email]:[]),...(doc.message?.trim()?["","Additional information:",doc.message]:[]),...(doc.kind==="consultation"?["","Meeting: Not booked yet."]:[])].join("\n");
 }

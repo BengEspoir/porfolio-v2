@@ -1,0 +1,5 @@
+# Hero writing effect correction
+
+The 2026-12-25 08:33:07 phone recording shows every word as a pale ghost before scrolling, then essentially the complete sentences after a short swipe. The prior rule explicitly used a 24% opacity floor and compressed all letters into the role-title's 66px mobile / 96px desktop progress. This revision removes the ghost text entirely.
+
+Both paragraphs keep their exact text, reserved line layout, inherited color, and the existing scroll-driven heading/parent fade. On the first actual scroll beyond 3px, reveal individual letters in sequence over approximately 2.4 seconds. Do not tie completion to the distance of a single phone swipe; the sequence completes at its own readable cadence. No animation at initial entry. Once finished, do not erase text when the visitor scrolls back. A restored position, deep link, disabled motion, or reduced-motion preference is immediately readable; a no-JavaScript fallback also displays the full text. Existing Christmas entrance pause is preserved. Tests cover pending/partial/complete state and reduced-motion behavior. These are a development-branch change, not a production promotion.
