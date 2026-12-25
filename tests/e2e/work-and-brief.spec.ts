@@ -37,5 +37,20 @@ test("Shan’Or replaces Motherly and is categorized as web work",async({page})=
  await expect(page.getByRole("link",{name:"Read Motherly case study"})).toHaveCount(0);
  await page.getByRole("link",{name:"Read Shan’Or Cosmetics case study"}).click();
  await expect(page.getByRole("heading",{level:1})).toHaveText("Putting together a WordPress beauty storefront");
- await expect(page.getByRole("link",{name:"Visit live website"})).toHaveAttribute("href","https://shanorcosmetics.com/");
+ await expect(page.getByRole("link",{name:"View live website",exact:true})).toHaveAttribute("href","https://shanorcosmetics.com/");
+});
+
+test("live cosmetics cases keep a single original storefront preview and close with the live website",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});
+ for(const [slug,url,art] of [["mazal-cosmetics","https://mazalcosmetics.com/","mazal-full.webp"],["shanor-cosmetics","https://shanorcosmetics.com/","shanor-full.webp"]]){
+  await page.goto("/work/"+slug);
+  const preview=page.locator('[data-component="storefront-preview"]');
+  await expect(preview.locator("img")).toHaveCount(1);
+  await expect(preview.locator("img")).toHaveAttribute("src","/media/"+art);
+  await expect.poll(()=>preview.locator("img").evaluate((e:HTMLImageElement)=>e.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('[data-component="project-gallery"]')).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"View live website",exact:true})).toHaveCount(1);
+  await expect(page.locator('[data-component="case-closing-actions"]').getByRole("link",{name:"View live website",exact:true})).toHaveAttribute("href",url);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
 });

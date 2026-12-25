@@ -49,7 +49,7 @@ export const caseStories:Record<string,CaseStory>={
  },
  "mazal-cosmetics":{
  status:"Professional e-commerce contribution",
- evidence:"Figma storefront design and front-end implementation",
+ evidence:"Original storefront preview and live website",
  scope:"Design and front-end development · Grace Branding",
  intro:"I helped shoppers find cosmetics whether they already knew a product name or started with a skincare concern.",
  sections:[
@@ -57,7 +57,7 @@ export const caseStories:Record<string,CaseStory>={
  {title:"My contribution",copy:"I designed both discovery routes in Figma and built the storefront using the team’s Shopify integration."},
  {title:"What the implementation supports",copy:"Shoppers can search by name or browse by concern. The owner continues to manage the catalog through Shopify."}
  ],
- limit:"This documents the design and implementation contribution; no sales or conversion result is measured here."
+ limit:"The opening artwork documents my storefront design; the live site provides implementation context and may have changed since my contribution. No sales or conversion result is measured here."
  },
  "shanor-cosmetics":{
  status:"Professional WordPress implementation",
@@ -68,7 +68,7 @@ export const caseStories:Record<string,CaseStory>={
  {title:"Project scope",copy:"The project used a WordPress foundation. The task was to adapt existing components and templates for a cosmetics storefront, rather than build a commerce platform from scratch."},
  {title:"My contribution",copy:"I combined templates, adjusted the front-end layouts and configured the WordPress site. I also installed and configured security plugins as part of the setup."},
  {title:"Implementation",copy:"The project demonstrates practical front-end delivery within a content management system: selecting existing patterns, assembling the interface and configuring the tools needed to maintain the site."},
- {title:"Public website",copy:"The live-site link provides another way to inspect the storefront. The gallery preserves the original screenshot from my portfolio design."}
+ {title:"Public website",copy:"The live-site link lets visitors inspect the storefront directly. The opening image preserves the original browser capture used in my portfolio design."}
  ],
  limit:"The public site may have changed since my contribution. No security, sales or conversion improvement is claimed without supporting evidence."
  },
