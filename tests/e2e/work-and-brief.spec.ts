@@ -10,6 +10,7 @@ test("all seven project cards and source filters",async({page})=>{
  await expect(page.getByRole("heading",{name:"Coming soon",exact:true})).toBeVisible();
 });
 test("six-step branch and honest message review",async({page})=>{
+ await page.route("**/api/project-brief",async route=>{if(route.request().method()==="GET")await route.fulfill({json:{available:true}});else await route.fulfill({status:200,json:{ok:true}});});
  await page.goto("/project-brief");
  await page.getByRole("radio",{name:"Engineering",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
  await page.getByRole("radio",{name:"An idea",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
@@ -18,7 +19,7 @@ test("six-step branch and honest message review",async({page})=>{
  await page.getByRole("radio",{name:"Request a consultation",exact:true}).check();await page.getByRole("button",{name:"Continue"}).click();
  await expect(page.getByRole("heading",{name:"Check your brief"})).toBeVisible();await page.getByRole("button",{name:"Add contact details"}).click();
  await page.getByLabel("Name",{exact:true}).fill("Sample person");await page.getByLabel("Email",{exact:true}).fill("sample@example.com");await page.getByRole("button",{name:"Review message"}).click();
- await expect(page.getByRole("heading",{name:"Message prepared"})).toBeVisible();await expect(page.getByRole("link",{name:"Open WhatsApp"})).toHaveAttribute("href",/wa\.me/);
+ await expect(page.getByRole("heading",{name:"Message prepared"})).toBeVisible();await expect(page.getByRole("button",{name:"Send request"})).toBeEnabled();await page.getByRole("button",{name:"Send request"}).click();await expect(page.getByRole("heading",{name:"Request sent"})).toBeVisible();await expect(page.getByText("Your consultation request was accepted for email delivery. No meeting has been booked.")).toBeVisible();
 });
 test("desktop trust waits for pointer and spreads",async({page},testInfo)=>{
  test.skip(testInfo.project.name!=="desktop","Fine pointer only");await page.goto("/");await page.mouse.move(0,0);

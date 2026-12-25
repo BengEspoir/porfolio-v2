@@ -21,3 +21,9 @@ export function submissionKind(followup:string):SubmissionKind{
 export function submissionText(doc:SubmissionDocument):string{
  return [submissionTitles[doc.kind],"","Scope: "+doc.scope,"Starting point: "+doc.stage,"Requested support: "+doc.need,"","Project goal:",doc.goal,...(doc.name?["","Name: "+doc.name]:[]),...(doc.email?["Email: "+doc.email]:[]),...(doc.message?.trim()?["","Additional information:",doc.message]:[]),...(doc.kind==="consultation"?["","Meeting: Not booked yet."]:[])].join("\n");
 }
+
+/** One source of truth for server and client form options. */
+export const scopes=["Product design","Engineering","Both","Help me decide"] as const;
+export const stages=["An idea","A prototype","A live product"] as const;
+export const needs:Record<string,readonly string[]>={"Product design":["Research","UX audit","Prototype","Design system"],Engineering:["System design","Web or Android development","API integration","Testing and release"],Both:["Scope the first release","Review the current journey","Design and implementation","Technical planning"],"Help me decide":["Scope the first release","Review the current journey","Design and implementation","Technical planning"]};
+export const followups=["Request a quote","Request a consultation","Send a message"] as const;
