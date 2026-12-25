@@ -27,10 +27,15 @@ function valid(data:unknown):{doc:SubmissionDocument;requestId:string}|null{
  const v=data as Record<string,unknown>;
  if(v.website!==""||typeof v.requestId!=="string"||!uuidPattern.test(v.requestId))return null;
  const kind=v.kind as SubmissionKind;
- if(!["quote","consultation","message","contact","hiring"].includes(kind))return null;
+ if(!["quote","consultation","message","contact","hiring","cv"].includes(kind))return null;
  if(isDirectSubmission(kind)){
-  const name=string(v.name,100),email=string(v.email,254),goal=string(v.goal,1500);
+  const name=string(v.name,100),email=string(v.email,254),goal=string(v.goal,kind==="cv"?500:1500);
   if(!name||!email||!goal||!emailPattern.test(email)||/[\r\n]/.test(name)||/[\r\n]/.test(email))return null;
+  if(kind==="cv"){
+   const organization=string(v.organization??"",150,false);
+   if(organization===null||/[\r\n]/.test(organization))return null;
+   return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,organization,message:""},requestId:v.requestId};
+  }
   return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,message:""},requestId:v.requestId};
  }
  const scope=string(v.scope,80),stage=string(v.stage,80),need=string(v.need,100);
