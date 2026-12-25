@@ -48,3 +48,13 @@
 @media(max-width:350px){.choice{font-size:11px;}.deckFront p{font-size:11px;}.inventoryGrid li{font-size:12px;}.inventoryIcon{flex-basis:30px;height:30px;}}
 @media(max-width:700px) and (max-height:680px){.track[data-scroll-ready="true"] .deckFront p{display:none;}.track[data-scroll-ready="true"] .visualMeta{padding-top:9px;}.track[data-scroll-ready="true"] .frame{gap:8px;}.track[data-scroll-ready="true"] .deck{margin-bottom:4px;}}
 :global(html[data-be-motion-paused]) .tool,:global(html[data-be-motion-paused]) .choice,:global(html[data-be-motion-paused]) .progress i{transition:none!important;}@media(prefers-reduced-motion:reduce){.tool,.choice,.progress i{transition:none!important;}.logoTile{animation:none!important;}}
+
+/* Use available row height as well as width: prevent the 29-logo
+   development group overlapping on short or narrow phones. */
+.logoField{container-type:size;}
+.tool{width:min(calc(86cqi / var(--desktop-cols)),calc(76cqh / var(--desktop-rows)),88px);}
+.toolGroup[data-many="true"] .tool{width:min(calc(83cqi / var(--desktop-cols)),calc(86cqh / var(--desktop-rows)),58px);}
+@media(max-width:700px){
+ .tool{width:min(calc(85cqi / var(--mobile-cols)),calc(74cqh / var(--mobile-rows)),70px);}
+ .toolGroup[data-many="true"] .tool,.track[data-scroll-ready="true"] .toolGroup[data-many="true"] .tool{width:min(calc(83cqi / var(--mobile-cols)),calc(86cqh / var(--mobile-rows)),46px);}
+}
