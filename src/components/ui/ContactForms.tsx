@@ -44,13 +44,14 @@ function ContactDialog({kind,emailHref,onDismiss}:{kind:DirectKind;emailHref?:st
   {!sent&&<DirectLinks emailHref={emailHref}/>}
  </dialog>;
 }
-export function ContactForms({initialKind,emailHref}:{initialKind:DirectKind|null;emailHref?:string}){
+export function ContactForms({initialKind,emailHref,bookingEnabled=false}:{initialKind:DirectKind|null;emailHref?:string;bookingEnabled?:boolean}){
  const router=useRouter(),[kind,setKind]=useState<DirectKind|null>(initialKind);
  const dismiss=()=>{setKind(null);if(initialKind)router.replace("/contact",{scroll:false});};
  return <>
   <section className={p.contactGrid} aria-label="Contact options">{contactOptions.map((item,i)=><article key={item.title} className={p.contactCard} data-featured={i===1} data-be-reveal><h2>{item.title}</h2><p>{item.description}</p>{i===1?<ActionButton href={item.href} variant="light">{item.action}</ActionButton>:<ActionButton className={c.cardAction} variant="blue" onClick={()=>setKind(i===0?"hiring":"contact")}>{item.action}</ActionButton>}</article>)}</section>
   <DirectLinks emailHref={emailHref}/>
   <section className={c.cvShortcut} aria-label="CV requests"><div><h2>Looking for my CV?</h2><p>Share your contact details and the opportunity you have in mind.</p></div><ActionButton href="/request-cv" variant="blue">Request my CV</ActionButton></section>
+  {bookingEnabled&&<section className={c.cvShortcut} aria-label="Consultation booking"><div><h2>Want to talk through a project?</h2><p>Choose an available time for a consultation.</p></div><ActionButton href="/consultation" variant="blue">Book a consultation</ActionButton></section>}
   {kind&&<ContactDialog key={kind} kind={kind} emailHref={emailHref} onDismiss={dismiss}/>}
  </>;
 }

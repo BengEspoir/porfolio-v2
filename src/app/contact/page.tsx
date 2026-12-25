@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import {InteriorPage,PageIntro} from "@/components/site/InteriorPage";
 import {ContactForms} from "@/components/ui/ContactForms";
+import {consultationBookingUrl} from "@/content/consultation";
 export const metadata:Metadata={title:"Contact"};
 export default async function ContactPage({searchParams}:{searchParams:Promise<{intent?:string|string[]}>}){
  const {intent}=await searchParams;
@@ -9,5 +10,5 @@ export default async function ContactPage({searchParams}:{searchParams:Promise<{
  // while the inbox destination and all credentials stay server-configured.
  const email=process.env.PORTFOLIO_INBOX;
  const emailHref=email&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?"mailto:"+email:undefined;
- return <InteriorPage><PageIntro eyebrow="CONTACT" title="Let’s work together." intro="I’m open to full-time roles, contracts and collaborations. Choose the conversation you want to have."/><ContactForms key={kind??"contact-page"} initialKind={kind} emailHref={emailHref}/></InteriorPage>;
+ return <InteriorPage><PageIntro eyebrow="CONTACT" title="Let’s work together." intro="I’m open to full-time roles, contracts and collaborations. Choose the conversation you want to have."/><ContactForms key={kind??"contact-page"} initialKind={kind} emailHref={emailHref} bookingEnabled={Boolean(consultationBookingUrl(process.env.PORTFOLIO_CONSULTATION_BOOKING_URL))}/></InteriorPage>;
 }
