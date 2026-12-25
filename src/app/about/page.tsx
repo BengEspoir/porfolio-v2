@@ -5,7 +5,7 @@ import {Experience} from "@/components/site/HomeSections";
 import {WorkflowBasket} from "@/components/ui/WorkflowBasket";
 import {aboutParagraphs} from "@/content/interior";
 import p from "@/components/site/interior.module.css";
-export const metadata:Metadata={title:"About — Beng Espoir"};
+export const metadata:Metadata={title:"About"};
 export default function AboutPage(){
  return <InteriorPage className={p.aboutMain}>
   <section className={p.aboutHero}>

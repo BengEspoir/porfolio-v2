@@ -3,6 +3,7 @@ import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark,Icon } from "./Visuals";
+import {ThemeToggle} from "@/components/ui/ThemeToggle";
 import {WinterOrnaments} from "@/components/ui/WinterOrnaments";
 import s from "./site.module.css";
 const left=[{label:"Home",href:"/"},{label:"About",href:"/about"},{label:"Expertise",href:"/#expertise"}];
@@ -17,7 +18,7 @@ export function Navigation(){
    <div className={s.navGroup}>{left.map(x=><Link key={x.href} href={x.href} className={s.navLink} aria-current={active(x.href)?"page":undefined}>{x.label}</Link>)}</div>
    <Wordmark/>
    <div className={[s.navGroup,s.navRight].join(" ")}>{right.map(x=><Link key={x.href} href={x.href} className={s.navLink} aria-current={active(x.href)?"page":undefined}>{x.label}</Link>)}</div>
-   <button ref={trigger} type="button" className={s.menuButton} aria-label={open?"Close navigation":"Open navigation"} aria-expanded={open} aria-controls="be-mobile-menu" onClick={()=>setOpen(v=>!v)}><Icon name={open?"menu-open":"menu-closed"}/></button>
+   <div className={s.navControls}><ThemeToggle className={s.themeToggle}/><button ref={trigger} type="button" className={s.menuButton} aria-label={open?"Close navigation":"Open navigation"} aria-expanded={open} aria-controls="be-mobile-menu" onClick={()=>setOpen(v=>!v)}><Icon name={open?"menu-open":"menu-closed"}/></button></div>
    <div id="be-mobile-menu" className={s.mobileMenu} inert={!open}>
     {[...left,{label:"Work",href:"/work"},right[1],{label:"Insights",href:"/insights"},right[2]].map((x,i)=><Link key={x.href} href={x.href} style={{transitionDelay:open?i*32+"ms":"0ms"}} aria-current={active(x.href)?"page":undefined} onClick={()=>setOpen(false)}>{x.label}</Link>)}
    </div>

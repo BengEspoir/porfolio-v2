@@ -268,3 +268,17 @@ button.actionButton:disabled .actionCircle{translate:none;}
  .glassCTA{--tray:230px;--work:136px;--leading:10px;--glyph:32px;--label:13px;}
  .metricGroup{gap:7px;}.metricContent>span{overflow-wrap:anywhere;}
 }
+:global(html[data-theme="dark"]) .actionButton,:global(html[data-theme="dark"]) .reasonCard{background:var(--be-white);color:var(--be-ink);}
+:global(html[data-theme="dark"]) .actionButton[data-variant="blue"]{background:var(--be-action);color:var(--be-on-brand);}
+:global(html[data-theme="dark"]) .actionCircle{background:var(--be-control);color:var(--be-ink);}
+:global(html[data-theme="dark"]) .actionButton[data-variant="blue"] .actionCircle{background:rgb(255 255 255/.13);color:var(--be-on-brand);}
+:global(html[data-theme="dark"]) .glassCTA{background:var(--be-glass-tray);}
+:global(html[data-theme="dark"]) .glassCTA[data-active="1"] .ctaArrow{background:var(--be-control);}
+:global(html[data-theme="dark"]) .sourceNav,:global(html[data-theme="dark"]) .sourceMobileMenu,:global(html[data-theme="dark"]) .projectOpen{background:var(--be-inverse-bg);color:var(--be-inverse-fg);}
+:global(html[data-theme="dark"]) .navGroup a,:global(html[data-theme="dark"]) .wordmark,:global(html[data-theme="dark"]) .sourceMobileMenu a{color:var(--be-inverse-fg);}
+:global(html[data-theme="dark"]) .wordmarkLetters{filter:var(--be-logo-filter);}
+:global(html[data-theme="dark"]) .navGroup a[aria-current="page"],:global(html[data-theme="dark"]) .navGroup a:hover,:global(html[data-theme="dark"]) .navGroup a:focus-visible,:global(html[data-theme="dark"]) .sourceMobileMenu a[aria-current="page"],:global(html[data-theme="dark"]) .sourceMobileMenu a:hover,:global(html[data-theme="dark"]) .featuredCard:hover .projectOpen{background:var(--be-action);color:var(--be-on-brand);}
+:global(html[data-theme="dark"]) .menuButton{background:var(--be-inverse-subtle);color:var(--be-inverse-fg);}
+:global(html[data-theme="dark"]) .reasonContent p{color:var(--be-muted);}
+:global(html[data-theme="dark"]) .featuredCard{color:#171717;--be-muted:#445064;--be-ink:#171717;}
+:global(html[data-theme="dark"]) .projectDesktop,:global(html[data-theme="dark"]) .projectPhone,:global(html[data-theme="dark"]) .projectSecondary,:global(html[data-theme="dark"]) .projectExtra{border-color:var(--be-device-frame);background:var(--be-device-frame);}

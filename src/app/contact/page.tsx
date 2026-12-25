@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import {InteriorPage,PageIntro} from "@/components/site/InteriorPage";
 import {ContactForms} from "@/components/ui/ContactForms";
-export const metadata:Metadata={title:"Contact — Beng Espoir"};
+export const metadata:Metadata={title:"Contact"};
 export default async function ContactPage({searchParams}:{searchParams:Promise<{intent?:string|string[]}>}){
  const {intent}=await searchParams;
  const kind=intent==="hiring"?"hiring":intent==="message"?"contact":null;
