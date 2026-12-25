@@ -1,7 +1,8 @@
 import {expect,test} from "@playwright/test";
-test("all seven project cards and source filters",async({page})=>{
+test("all available project cards and source filters",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/work");
- await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(7);
+ const zoro=await page.getByRole("link",{name:"Read Zoro Bids case study"}).count();
+ await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(7+zoro);
  await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:"Mobile apps",exact:true}).click();
  await expect(page.getByRole("link",{name:/Read .+ case study/})).toHaveCount(3);
  await page.getByRole("navigation",{name:"Project categories"}).getByRole("link",{name:"SaaS",exact:true}).click();

@@ -27,7 +27,7 @@ export default async function WorkPage({searchParams}:{searchParams:Promise<{cat
   {category==="templates"?<section className={d.coming}><h2 data-be-reveal>Coming soon</h2><p data-be-reveal>I’m working on portfolio layouts for professionals who want to show how they work, share their results and make it easy to get in touch.</p><div className={d.templates} aria-hidden="true" data-be-reveal>{[0,1,2].map(i=><div className={d.template} data-template={i} key={i}><i/><i/><i/><div className={d.templateVisual}><b/>{i!==0&&<><b/><b/></>}</div></div>)}</div><Action href="/work" blue>Explore work</Action></section>:<>
    {records.length===0&&<section className={d.emptyProjects}><h2>No matching projects</h2><p>Try another project type or explore the complete portfolio.</p><Action href={hrefFor("all","all")} blue>View all projects</Action></section>}
    {featured.length>0&&<section className={d.grid} aria-label="Featured projects">{featured.map(p=><ProjectCard key={p.slug} project={p.featured!} variant="compact"/>)}</section>}
-   {more.length>0&&<section className={featured.length?d.more:undefined} aria-label="More projects">{featured.length>0&&<h2 data-be-reveal>More projects</h2>}<div className={d.grid}>{more.map(p=><DirectoryProjectCard key={p.slug} project={p}/>)}</div></section>}
+   {more.length>0&&<section className={featured.length?d.more:undefined} aria-label="More projects">{featured.length>0&&<h2 data-be-reveal>More projects</h2>}<div className={d.grid}>{more.map(p=><DirectoryProjectCard key={p.slug} project={p} dashboard={category==="dashboards"}/>)}</div></section>}
   </>}
  </InteriorPage>;
 }

@@ -137,3 +137,13 @@
 .emptyProjects h2{font:700 clamp(25px,3vw,38px)/1.1 var(--be-font-display);letter-spacing:-.04em;margin:0 0 12px;}
 .emptyProjects p{color:var(--be-muted);margin:0 0 20px;}
 @media(max-width:600px){.contextFilters{gap:8px;margin-bottom:18px;}.contextFilters>p{width:100%;}.contextFilters .filterGroup a{min-height:44px;}}
+
+/* Dashboard-specific directory cards reuse the original glass overlay, with
+   the authentic full screenshot contained rather than a mismatched phone. */
+.artwork[data-dashboard="true"]{grid-template-rows:auto auto;gap:10px;min-block-size:0;height:auto;background:color-mix(in srgb,var(--project-accent) 13%,white);}
+.dashboardMockup{position:relative;min-width:0;width:100%;height:clamp(200px,24vw,330px);border-radius:14px;overflow:hidden;background:rgb(255 255 255/.56);transition:translate 480ms var(--be-motion-ease);}
+.dashboardMockup img{object-fit:contain;object-position:center;}
+.artwork[data-dashboard="true"] .glass{grid-row:2;margin:0;min-width:0;}
+.project:hover .dashboardMockup,.project:focus-visible .dashboardMockup{translate:0 -3px;}
+@media(max-width:760px){.dashboardMockup{height:clamp(190px,60vw,320px);}.artwork[data-dashboard="true"]{padding:12px;}}
+@media(prefers-reduced-motion:reduce){.dashboardMockup{transition:none!important;translate:none!important;}}

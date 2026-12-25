@@ -80,9 +80,22 @@ export const caseStories:Record<string,CaseStory>={
  sections:[
  {title:"The problem",copy:"Buyers needed to find products; suppliers needed to set up shop. Their starting tasks were different."},
  {title:"My contribution",copy:"I designed separate mobile sign-up paths. For the web experience, I built most of my team’s responsive front end from another team’s selected design."},
- {title:"What happened",copy:"Our web implementation placed second. My mobile sign-up design remained a prototype."}
+ {title:"What happened",copy:"Our web implementation placed second. My mobile sign-up design remained a prototype."},
+ {title:"Revisiting the design",copy:"I later revisited my early mobile onboarding, refining role selection, registration hierarchy, verification and login. The gallery distinguishes this later redesign from the original internship screens and historical team web designs."}
  ],
- limit:"The web implementation and mobile design are separate contributions. I do not claim authorship of the selected web design."
+ limit:"The web implementation and mobile design are separate contributions. I do not claim authorship of the selected web design. The later onboarding redesign is retrospective, not evidence that it shipped. The dashboard displays illustrative values with sample identities masked."
+ },
+ "zoro-bids-dashboard":{
+ status:"Independent design exercise · 2024",
+ evidence:"Original reference-based dashboard design export",
+ scope:"UI recreation and visual hierarchy practice",
+ intro:"This dashboard is an example of my early design practice in 2024. I recreated a supplied PNG reference to develop my ability to organize a data-heavy interface.",
+ sections:[
+  {title:"The exercise",copy:"Rather than begin with a new product brief, I worked from a visual reference and practised recreating its structure."},
+  {title:"The interface",copy:"A sidebar organizes the main destinations, summary cards highlight sales and customers, a chart shows visitor trends, and a table presents transaction states."},
+  {title:"Why it belongs here",copy:"This is evidence of my development as a designer, not a claim that I invented or deployed the underlying product."}
+ ],
+ limit:"An independent recreation exercise, separate from OnePlace. All values are illustrative; sample identity, email and transaction identifiers have been masked. No commercial launch, original product ownership or measured outcomes are claimed."
  },
  afriksabify:{
  status:"Professional team contribution · Tested fix",
