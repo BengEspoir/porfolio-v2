@@ -52,3 +52,18 @@ test("store outage or unconfirmed finalization does not report success",async()=
  const stale=createSubmissionStore(config,async(url)=>json(String(url).endsWith("portfolio_claim_submission")?"send":false));
  await expect(deliverDurableSubmission(stale,input,async()=>({ok:true,providerId:"receipt"}))).rejects.toThrow("finalization");
 });
+
+test("UUID case cannot change the provider idempotency key",async()=>{
+ const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+ const keys:string[]=[];
+ const store=createSubmissionStore(config,async(url,init)=>{
+  if(String(url).endsWith("portfolio_claim_submission")){
+   expect(JSON.parse(String(init?.body)).p_request_id).toBe(id);return json("send");
+  }
+  return json(true);
+ });
+ for(const requestId of [id,id.toUpperCase()]){
+  await deliverDurableSubmission(store,{...input,requestId},async key=>{keys.push(key);return {ok:true,providerId:"receipt"};});
+ }
+ expect(keys[0]).toBe(keys[1]);
+});

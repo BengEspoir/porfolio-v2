@@ -57,6 +57,9 @@ export function createSubmissionStore(config:StoreConfig,request:typeof fetch=fe
 /** The database transaction claims a single send lease before calling the provider.
  * A stable idempotency key also protects retries after a lost HTTP response. */
 export async function deliverDurableSubmission(store:Store,input:ClaimInput,send:(idempotencyKey:string)=>Promise<DeliveryOutcome>):Promise<DurableOutcome>{
+ // PostgreSQL treats upper/lower-case UUID spellings as the same ID.
+ // Keep the external provider key canonical too.
+ input={...input,requestId:input.requestId.toLowerCase()};
  const claim=await store.claim(input);
  if(claim!=="send")return claim;
  let outcome:DeliveryOutcome;

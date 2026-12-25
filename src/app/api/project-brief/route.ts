@@ -6,6 +6,7 @@ import {needs,scopes,stages,submissionTitles,submissionText,isDirectSubmission,t
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
+export const maxDuration=40;
 const MAX_BODY=24000;
 const previewSender="Beng Espoir Portfolio <onboarding@resend.dev>";
 const emailPattern=/^[^\s@<>(),;:"\\\[\]]+@[^\s@<>(),;:"\\\[\]]+\.[^\s@<>(),;:"\\\[\]]+$/;
@@ -52,15 +53,15 @@ function valid(data:unknown):{doc:SubmissionDocument;requestId:string}|null{
   if(kind==="cv"){
    const organization=string(v.organization??"",150,false);
    if(organization===null||/[\r\n]/.test(organization))return null;
-   return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,organization,message:""},requestId:v.requestId};
+   return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,organization,message:""},requestId:v.requestId.toLowerCase()};
   }
-  return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,message:""},requestId:v.requestId};
+  return {doc:{kind,scope:"",stage:"",need:"",goal,name,email,message:""},requestId:v.requestId.toLowerCase()};
  }
  const scope=string(v.scope,80),stage=string(v.stage,80),need=string(v.need,100);
  const goal=string(v.goal,1500),name=string(v.name,100),email=string(v.email,254),message=string(v.message??"",1000,false);
  if(!scope||!stage||!need||!goal||!name||!email||message===null||!emailPattern.test(email)||/[\r\n]/.test(email)||/[\r\n]/.test(name))return null;
  if(!(scopes as readonly string[]).includes(scope)||!(stages as readonly string[]).includes(stage)||!needs[scope]?.includes(need))return null;
- return {doc:{kind,scope,stage,need,goal,name,email,message},requestId:v.requestId};
+ return {doc:{kind,scope,stage,need,goal,name,email,message},requestId:v.requestId.toLowerCase()};
 }
 async function body(req:Request):Promise<unknown>{
  if(Number(req.headers.get("content-length")||0)>MAX_BODY)throw new Error("size");
