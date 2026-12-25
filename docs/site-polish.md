@@ -1,0 +1,3 @@
+# Site polish
+
+Contact adds LinkedIn and highlights the middle card with the ink token and a contrasting white button. Footer uses seven recovered vector marks; Facebook, X and Dribbble remain unlinked pending verified profile URLs. About uses the homepage timeline, expanded biography and higher-education milestone. The native SVG basket and local logo tiles respond to hover, keyboard focus and tap, with a reduced-motion fallback. Hero characters fade sequentially without changing the accessible text, and the three ornaments sit under the sticky nav. Main and the existing Preview email transport are not changed. Tests added, not yet executed. The basket composition and expanded text are new interpretations for owner review.
