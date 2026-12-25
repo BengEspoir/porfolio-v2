@@ -32,7 +32,7 @@ export function WorkflowBasket(){
     <div className={w.stage}>
      <div className={w.floor}/>
      <svg className={w.basketBack} viewBox="0 0 480 235" fill="none"><defs><linearGradient id="be-basket-inside" x1="240" y1="0" x2="240" y2="235" gradientUnits="userSpaceOnUse"><stop stopColor="#0B286C"/><stop offset="1" stopColor="#1769FF"/></linearGradient></defs><path d="M87 77C88 23 132 12 240 12C348 12 392 23 393 77" stroke="#0D48BC" strokeWidth="14" strokeLinecap="round"/><ellipse cx="240" cy="83" rx="211" ry="58" fill="url(#be-basket-inside)"/><ellipse cx="240" cy="83" rx="198" ry="48" fill="#102B69" stroke="#91B9FF" strokeWidth="2"/></svg>
-     <div className={w.pile}>{workflow.flatMap(stage=>stage.tools).map((tool,i)=><div className={w.pileTile} key={tool.slug} style={{"--pile-x":(20+(i%7)*10)+"%","--pile-y":(62+Math.floor(i/7)*6)+"%","--pile-r":((i%5-2)*12)+"deg"} as CSSProperties}><Logo tool={tool}/></div>)}</div>
+     <div className={w.pile}>{workflow.flatMap<Tool>(stage=>stage.tools).map((tool,i)=><div className={w.pileTile} key={tool.slug} style={{"--pile-x":(20+(i%7)*10)+"%","--pile-y":(62+Math.floor(i/7)*6)+"%","--pile-r":((i%5-2)*12)+"deg"} as CSSProperties}><Logo tool={tool}/></div>)}</div>
      {workflow.map(stage=><div key={stage.id} className={w.toolGroup} data-group={stage.id} data-active={active===stage.id}>{stage.tools.map((tool,i)=>{
       const p=position(stage.tools.length,i);
       return <div key={tool.slug} className={w.tool} style={{"--tool-x":p.x+"%","--tool-y":p.y+"%","--rest-x":(26+(i%6)*9)+"%","--tool-rotation":((i%3)-1)*6+"deg","--tool-delay":(i*34)+"ms"} as CSSProperties}><div className={w.logoTile}><Logo tool={tool}/></div><span className={w.toolLabel}>{tool.label}</span></div>;
