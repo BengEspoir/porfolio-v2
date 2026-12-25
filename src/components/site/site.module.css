@@ -686,3 +686,64 @@
 @media(max-width:600px){.faqTabs{gap:6px;}.faqTabs button{padding:11px 16px;font-size:13px;}.faqItem summary span{width:28px;height:28px;font-size:26px;}}
 /* The same native hand and case-study companion now cover the shipped card. */
 .shipped[data-component="shipped-case"]{cursor:pointer;}.shippedCopy a::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;}.shippedArt{display:block;z-index:2;cursor:pointer;}.shippedCopy a:focus-visible::after{outline:2px solid white;outline-offset:-5px;}.shippedArt img{transition:scale 500ms var(--be-motion-ease);}.shipped:hover .shippedArt img,.shipped:focus-within .shippedArt img{scale:1.025;}@media(prefers-reduced-motion:reduce){.shippedArt img{transition:none;scale:1!important;}}
+
+/* Responsive QA: 320–1440. Explicit grid minimums and real tablet composition.
+   The source desktop layout remains unchanged at its 1440 reference. */
+.navShell,.nav,.footerLinks>div,.sectionHeading>*{min-inline-size:0;}
+.sectionHeading h2,.footerIntro h2,.shippedCopy h2{overflow-wrap:break-word;}
+.footerLinks .wordmark{max-inline-size:100%;}
+.footerLinks .wordmarkImage{min-inline-size:0;max-inline-size:calc(100% - 52px);}
+.footerNav{grid-template-columns:repeat(2,minmax(0,1fr));}
+.navShell .winterOrnaments{right:clamp(8px,1.5vw,18px);}
+@media(min-width:1001px) and (max-width:1180px){
+ .navShell .nav{display:flex;justify-content:space-between;}
+ .navGroup{display:none;}
+ .navShell .wordmark{width:200px;gap:9px;}.navShell .wordmarkImage{width:148px;}
+ .menuButton{display:grid;place-items:center;flex:none;width:46px;height:46px;background:#ffffff1a;border:0;border-radius:50%;color:white;cursor:pointer;}
+ .menuButton .icon{width:26px;height:26px;}
+ .mobileMenu{position:absolute;top:56px;left:0;right:0;display:grid;gap:4px;background:var(--be-ink);border-radius:0 0 30px 30px;padding:14px 18px 22px;opacity:0;visibility:hidden;transform:translateY(-8px);clip-path:inset(0 0 100% 0);transition:opacity 260ms ease,transform 260ms ease,clip-path 320ms ease,visibility 320ms;}
+ .nav[data-menu-open="true"]{border-radius:32px 32px 0 0;}
+ .nav[data-menu-open="true"] .mobileMenu{opacity:1;visibility:visible;transform:none;clip-path:inset(0);}
+ .mobileMenu a{color:white;text-decoration:none;border-radius:20px;padding:10px 16px;font-weight:600;opacity:0;transform:translateY(-6px);transition:opacity 220ms,transform 220ms,background 180ms;}
+ .nav[data-menu-open="true"] .mobileMenu a{opacity:1;transform:none;}
+ .mobileMenu a[aria-current="page"],.mobileMenu a:hover{background:var(--be-action);}
+}
+@media(max-width:1180px){
+ .mobileMenu{max-height:calc(100dvh - 108px);overflow-y:auto;overscroll-behavior:contain;}
+ .footerLinks{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 24px;}
+ .footerLinks>div:last-child{grid-column:1/-1;}
+}
+@media(min-width:601px) and (max-width:940px){
+ .site{--container:91%;--section-gap:88px;}
+ .hero{padding-top:58px;}
+ .roles{font-size:clamp(44px,8.1vw,76px);line-height:1.03;}
+ .heroComposition{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;row-gap:20px;margin-top:0;align-items:start;}
+ .portraitFrame{grid-row:1;grid-column:1/-1;width:min(61%,450px);justify-self:center;aspect-ratio:520.1/458.2;}
+ .heroSideLeft,.heroSideRight{grid-row:2;text-align:left;width:auto;padding:0;align-self:start;}
+ .heroSideLeft{grid-column:1;}.heroSideRight{grid-column:2;}
+ .heroSideLeft p{font-size:clamp(24px,3.4vw,31px);margin-top:8px;}
+ .heroSideRight p{font-size:clamp(15px,2.1vw,18px);line-height:1.5;margin-top:8px;max-width:340px;}
+ .heroSideLeft .snowflake,.heroSideRight .snowflake{width:27px;height:27px;margin-left:0;}
+ .metricMount{margin-top:44px;padding-block:10px;}
+ .trust{margin-top:45px;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);}
+ .timelineRow{grid-template-columns:minmax(0,27.8%) minmax(0,1fr);padding-bottom:32px;min-height:0;}
+ .timelineRow>div{padding-left:30px;min-width:0;}
+ .timelineRow time{font-size:clamp(13px,1.9vw,17px);}
+ .timelineRow h3{font-size:clamp(23px,3.1vw,29px);}
+ .timelineRow p{font-size:15px;line-height:1.55;}
+ .serviceGrid{gap:16px;}.serviceCard{min-height:420px;}.serviceContent{padding:24px;min-height:320px;}
+ .caseGallery[data-source-layout="true"]{min-height:0;padding:clamp(16px,3vw,28px);}
+}
+@media(max-width:740px){
+ .serviceGrid{grid-template-columns:minmax(0,1fr);}
+ .insightGrid{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:600px){
+ .footerLinks{grid-template-columns:minmax(0,1fr);gap:28px;}.footerLinks>div:last-child{grid-column:auto;}
+ .footerActions{gap:10px;}.footerActions a{padding:12px 17px;font-size:14px;max-width:100%;white-space:normal;}
+ .navShell .winterOrnaments{right:8px;}
+ .heroSideLeft p{overflow-wrap:anywhere;}
+ .askTrigger{right:12px;bottom:max(12px,env(safe-area-inset-bottom));}
+ .mobileMenu{max-height:calc(100dvh - 82px);}
+}
+@media(max-width:350px){.roles{font-size:8vw;}.navShell .wordmark{min-inline-size:0;}}

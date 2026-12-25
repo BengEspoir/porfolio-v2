@@ -34,7 +34,7 @@ export function WorkflowBasket(){
  }
  useEffect(()=>{
   const el=track.current,sticky=panel.current;if(!el||!sticky)return;
-  const mq=window.matchMedia("(max-width:700px) and (min-height:560px) and (prefers-reduced-motion:no-preference)");
+  const mq=window.matchMedia("(max-width:760px) and (min-height:560px) and (prefers-reduced-motion:no-preference)");
   let frame=0;
   function update(){
    frame=0;

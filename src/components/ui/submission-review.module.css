@@ -75,3 +75,6 @@
  .sheetFooter{padding:14px 12px;}
 }
 @media(prefers-reduced-motion:reduce){.edit{transition:none;}}
+
+.sheet,.content,.coverGrid,.coverCopy,.nextCopy{min-inline-size:0;max-inline-size:100%;}
+@container(max-width:340px){.cover{padding-inline:15px;}.cover h3{font-size:clamp(29px,11cqi,42px);}.content{padding-inline:14px;}.nextCard{gap:8px;}.nextArt{flex-basis:54px;}.person{padding:12px;gap:10px;}.initials{width:38px;height:38px;}}
