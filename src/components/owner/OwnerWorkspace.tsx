@@ -10,6 +10,7 @@ import {SubmissionInbox} from "./SubmissionInbox";
 import {PrivateAccessManager} from "./PrivateAccessManager";
 import {InsightManager} from "./InsightManager";
 import {TestimonialManager} from "./TestimonialManager";
+import {AnalyticsDashboard} from "./AnalyticsDashboard";
 import {OwnerAppControls} from "./OwnerAppControls";
 import {OwnerIcon,type OwnerIconName} from "./OwnerIcon";
 import {projectFilters,type DraftSeed} from "@/content/project-drafts";
@@ -22,7 +23,7 @@ const sections=[
  {key:"testimonials",label:"Testimonials",group:"Content",description:"Manage approved feedback, ratings and display order."},
  {key:"inbox",label:"Submission inbox",group:"Management",description:"Manage CV requests, inquiries and consultation requests."},
  {key:"reading-rooms",label:"Private access",group:"Management",description:"Review access requests, approve reviewers and manage private reading-room codes."},
- {key:"analytics",label:"Analytics",group:"Management",description:"Understand how visitors engage with your portfolio."},
+ {key:"analytics",label:"Analytics",group:"Management",description:"Review Preview visits, engagement and performance."},
  {key:"settings",label:"Settings",group:"Workspace",description:"Manage workspace security, publishing and release configuration."},
  {key:"workspace",label:"Workspace",group:"Mobile",description:"Manage content, analytics and account settings."},
 ] as const;
@@ -64,7 +65,7 @@ function Overview({otpVerified}:{otpVerified:boolean}){
     <InventoryList items={projectItems().filter(p=>workCatalog.some(w=>w.slug===p.key&&Boolean(w.featured)))}/>
     <SectionLink section="projects">View all projects</SectionLink>
    </Panel>
-   <Panel title="Workspace readiness" description="Project, insight and testimonial editors, Preview publishing and owner app tools are available.">
+   <Panel title="Workspace readiness" description="Content editors, Preview publishing, owner app tools and analytics are available.">
     <ul className={s.readiness}><li><span className={s.dot}/>Owner session verified</li><li><span className={s.dot}/>Project draft editor available</li><li><span className={otpVerified?s.dot:s.waitDot}/>{otpVerified?"Email verification completed":"Email OTP temporarily paused"}</li><li><span className={s.dot}/>Preview submission inbox available</li><li><span className={s.dot}/>Private access workflow available</li><li><span className={s.waitDot}/>Production release pending</li></ul>
     <SectionLink section="settings">Security and settings</SectionLink>
    </Panel>
@@ -83,7 +84,7 @@ function SectionContent({section,otpVerified,pauseUntil}:{section:OwnerSection;o
  case "reading-rooms":return <PrivateAccessManager otpVerified={otpVerified}/>;
  case "workspace":return <><Panel title="Workspace tools" description="Your content and account settings."><SecondaryLinks/></Panel><OwnerAppControls/><Panel title="Account" description="Manage your current owner session."><OwnerLogout/></Panel></>;
  case "inbox":return <SubmissionInbox otpVerified={otpVerified}/>;
- case "analytics":return <Panel title="Analytics not connected" description="No visitor counts, trends or conversion figures are available yet."><div className={s.note}>Analytics integration is planned after the publishing workflow. No sample statistics are presented as real data.</div></Panel>;
+ case "analytics":return <AnalyticsDashboard/>;
  case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>{pauseUntil?"Password · temporary Preview testing":"Supabase password + email code"}</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>{otpVerified?"Verified for current session":"Temporarily paused for Preview testing"}{pauseUntil&&<><br/>Pause ends {new Date(pauseUntil).toLocaleString("en-GB",{timeZone:"Africa/Douala",dateStyle:"medium",timeStyle:"short"})} (WAT)</>}</dd></div><div><dt>Data access</dt><dd>{otpVerified?"Project drafts, Preview submissions and reading rooms":"Project drafts and fictional workflow test records"}</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>Preview publishing is available in Projects, Insights and Testimonials. Production controls and secrets are not exposed.</div></Panel><OwnerAppControls/><Panel title="Account"><OwnerLogout/></Panel></>;
  }
 }

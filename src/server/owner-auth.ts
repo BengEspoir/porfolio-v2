@@ -173,3 +173,10 @@ export async function ownerTestimonialRpc(name:"drafts"|"publications"|"save"|"r
  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_testimonial_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
  if(!res.ok)throw new Error("Testimonial storage unavailable");return res.json();
 }
+
+export async function ownerAnalyticsReport(days:number):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_analytics_report",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_days:days})});
+ if(!res.ok)throw new Error("Analytics unavailable");return res.json();
+}
