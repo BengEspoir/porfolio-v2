@@ -1,4 +1,6 @@
 import {randomUUID} from "node:crypto";
+import {after} from "next/server";
+import {notifyOwnerSubmission} from "@/server/owner-push";
 import {isIP} from "node:net";
 import {createSubmissionStore,readStoreConfig,storeConfigIssue,SubmissionStoreHttpError,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
 import {submissionHtml} from "@/content/submission-html";
@@ -105,7 +107,7 @@ export async function POST(req:Request){
   try{
    const outcome=await deliverDurableSubmission(config.store,{environment:config.environment,requestId,claimId:randomUUID(),doc,ip},idem=>sendEmail(config,doc,idem));
    switch(outcome){
-    case "accepted":return json({ok:true});
+    case "accepted":if(config.environment==="preview")after(()=>notifyOwnerSubmission(requestId));return json({ok:true});
     case "limited":return json({ok:false,error:"Too many attempts. Please try again later."},429);
     case "conflict":return json({ok:false,error:"This request has changed. Please review your details and start a new request."},409);
     case "busy":return json({ok:false,error:"Your request is being processed. Retry the same request in a minute."},409);

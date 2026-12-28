@@ -152,3 +152,17 @@ export async function ownerAccessRpc(name:"list"|"decision"|"issue"|"revoke"|"ro
  if(!res.ok)throw new Error("Private access unavailable");
  return res.json();
 }
+
+export async function ownerInsightRpc(name:"drafts"|"publications"|"save"|"remove"|"publish",args:object):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_insight_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ if(!res.ok)throw new Error("Insight storage unavailable");return res.json();
+}
+
+export async function ownerPushDevice(action:"list"|"subscribe"|"remove"|"test",id:string|null=null,endpoint:string|null=null,label:string|null=null):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
+ const r=await call(config.url,"/rest/v1/rpc/portfolio_owner_push_device",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_action:action,p_id:id,p_endpoint:endpoint,p_label:label})});
+ if(!r.ok)throw new Error("Push settings unavailable");return r.json();
+}
