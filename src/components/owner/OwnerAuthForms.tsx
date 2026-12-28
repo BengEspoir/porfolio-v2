@@ -13,7 +13,7 @@ export function OwnerLogin({enabled}:{enabled:boolean}){
    setError(res.status===429?"Too many attempts. Try again later.":res.status===503?"Sign in is unavailable. Please try again.":"Sign in could not be verified. Check your details or contact the portfolio owner.");
   }catch{setError("Sign in is unavailable. Please try again.");}finally{lock.current=false;setPending(false);const input=form.elements.namedItem("password");if(input instanceof HTMLInputElement)input.value="";}
  }
- return <form className={s.form} onSubmit={submit}>
+ return <form className={s.form} method="post" action="/api/owner/login" onSubmit={submit}>
   {!enabled&&<p className={s.notice} role="status">Owner sign in is not enabled in this environment.</p>}
   <label>Email address<input type="email" name="email" required maxLength={254} autoComplete="username" disabled={!enabled||pending}/></label>
   <label>Password<input type="password" name="password" required maxLength={1024} autoComplete="current-password" disabled={!enabled||pending}/></label>
