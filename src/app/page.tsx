@@ -6,8 +6,9 @@ import {SelectedWork,Reasons,About,Experience,Expertise,TestimonialRail,Shipped,
 import s from "@/components/site/site.module.css";
 
 import {portfolioWork,featuredWork} from "@/server/preview-publications";
+import {portfolioInsights} from "@/server/preview-insights";
 export const dynamic="force-dynamic";
 export default async function HomePage(){
- const records=featuredWork(await portfolioWork());
- return <div className={s.site}><Navigation/><main><Hero/><ServicesRibbon/><div className={s.container}><SelectedWork records={records}/><Reasons/><About/><Experience/><Expertise/></div><TestimonialRail/><div className={s.container}><Shipped/><Insights/><FaqSection/></div></main><Footer/><AskEspoir/><SiteMotion/><ChristmasWelcome/></div>;
+ const [work,articles]=await Promise.all([portfolioWork(),portfolioInsights()]);const records=featuredWork(work);
+ return <div className={s.site}><Navigation/><main><Hero/><ServicesRibbon/><div className={s.container}><SelectedWork records={records}/><Reasons/><About/><Experience/><Expertise/></div><TestimonialRail/><div className={s.container}><Shipped/><Insights records={articles.filter(x=>x.document.featured).slice(0,3)}/><FaqSection/></div></main><Footer/><AskEspoir/><SiteMotion/><ChristmasWelcome/></div>;
 }
