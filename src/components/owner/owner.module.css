@@ -1,0 +1,15 @@
+.shell{min-height:100svh;display:grid;place-items:center;padding:32px 16px;background:#f7f8f5;color:#171717}
+.card{width:100%;max-width:460px;padding:clamp(20px,5vw,40px);border-radius:24px;background:#fff;box-shadow:0 12px 48px rgba(23,23,23,.08);display:flex;flex-direction:column;gap:16px}
+.brand{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#1769ff;color:#fff;font-size:26px;font-weight:700}
+.kicker{font-size:11px;letter-spacing:1.5px;font-weight:600;color:#515b69}
+.card h1{font-size:clamp(26px,5vw,34px);line-height:1.16;margin:0;letter-spacing:-.04em}
+.card p{margin:0;line-height:1.55}
+.form{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.form label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:600}
+.form input{min-width:0;width:100%;height:46px;border:1px solid #cfd5da;border-radius:10px;background:#fff;padding:10px 12px;color:#171717;font:inherit}
+.form button{min-height:46px;border:0;border-radius:12px;padding:10px 16px;background:#105dea;color:white;font-weight:600;cursor:pointer}
+.form button:disabled{opacity:.5;cursor:not-allowed}
+.form input:focus-visible,.form button:focus-visible,.back:focus-visible{outline:2px solid #1769ff;outline-offset:3px}
+.notice{background:#f0f4fa;border-radius:10px;padding:12px;font-size:14px}
+.error{font-size:14px;color:#a42323}
+.back{font-size:14px;color:#105dea;text-decoration:underline;align-self:flex-start}
