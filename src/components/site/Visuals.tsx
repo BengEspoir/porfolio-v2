@@ -21,7 +21,7 @@ export function Action({href,children,blue=false}:{href:string;children:ReactNod
 export function SectionHeading({title,action,href}:{title:string;action?:string;href?:string}){
  return <div className={s.sectionHeading}><h2 data-be-reveal>{title}</h2>{action&&href&&<div data-be-reveal><Action href={href}>{action}</Action></div>}</div>;
 }
-export function Artwork({name,alt="",className,priority=false}:{name:string;alt?:string;className?:string;priority?:boolean}){
+export function Artwork({name,src,alt="",className,priority=false}:{name:string;src?:string;alt?:string;className?:string;priority?:boolean}){
  // Curated local assets already have WebP derivatives. The containing geometry is defined by the component.
- return <Image src={"/media/"+name} alt={alt} fill sizes="(max-width: 600px) 90vw, (max-width: 1000px) 50vw, 60vw" priority={priority} unoptimized className={className}/>;
+ return <Image src={src??"/media/"+name} alt={alt} fill sizes="(max-width: 600px) 90vw, (max-width: 1000px) 50vw, 60vw" priority={priority} unoptimized className={className}/>;
 }

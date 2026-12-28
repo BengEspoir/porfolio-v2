@@ -42,3 +42,17 @@ export function validProject(value:unknown):value is ProjectDraft{
  if(p.website){try{const url=new URL(p.website);if(url.protocol!=="https:"||url.username||url.password)return false;}catch{return false;}}
  return new TextEncoder().encode(JSON.stringify(p)).length<=55000;
 }
+
+export type ProjectPublication={slug:string;document:ProjectDraft;draftRevision:number;publicationId:string;publishedAt:string};
+export const validPublicationId=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export function publishableProject(p:unknown):p is ProjectDraft&{media:DraftMedia}{
+ return validProject(p)&&Boolean(p.category.trim()&&p.role.trim()&&p.summary.trim()&&p.heading.trim()&&p.intro.trim()&&p.media?.desktop)&&p.sections.length>0&&p.sections.every(s=>Boolean(s.copy.trim()))&&p.media!==undefined;
+}
+export function validPublication(v:unknown):v is ProjectPublication{
+ if(!v||typeof v!=="object"||Array.isArray(v))return false;
+ const p=v as ProjectPublication;
+ return validSlug(p.slug)&&publishableProject(p.document)&&validPublicationId(p.publicationId)&&Number.isInteger(p.draftRevision)&&p.draftRevision>0&&typeof p.publishedAt==="string";
+}
+export function publicMediaHref(slug:string,ref:MediaRef){
+ return ref.source==="bundled"?"/media/"+encodeURIComponent(ref.name):"/api/preview-media?slug="+encodeURIComponent(slug)+"&name="+encodeURIComponent(ref.name);
+}
