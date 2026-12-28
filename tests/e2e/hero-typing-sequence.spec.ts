@@ -27,5 +27,6 @@ test("both hero paragraphs have hidden glyphs until scroll, then type gradually"
 test("reduced motion preserves both complete paragraphs immediately",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
  const hero=page.locator("[data-be-hero]");await expect(hero).toHaveAttribute("data-hero-typing","done");
+ await expect(hero.locator('[data-copy="primary"] .be-sr-only')).toHaveText("I help teams design and build with clarity.");
  for(const kind of ["primary","secondary"]){const chars=hero.locator('[data-copy="'+kind+'"] [data-hero-letter]');expect(await chars.evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).visibility==="visible"&&getComputedStyle(node).opacity==="1"))).toBeTruthy();}
 });
