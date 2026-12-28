@@ -2,7 +2,9 @@ import {expect,test} from "@playwright/test";
 test("Preview SEO uses canonical public URLs and remains noindex",async({page,request})=>{
  for(const path of ["/","/about","/work","/work/vyroq-ai","/insights","/insights/payment-stalls","/process","/contact"]){
   const r=await page.goto(path);expect(r?.status()).toBe(200);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://bengespoir.vercel.app"+path);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  const href=await page.locator('link[rel="canonical"]').getAttribute("href");
+  expect(new URL(href??"",page.url()).href).toBe(new URL(path,"https://bengespoir.vercel.app").href);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content",/noindex/);
   expect(r?.headers()["x-robots-tag"]).toContain("noindex");
  }
