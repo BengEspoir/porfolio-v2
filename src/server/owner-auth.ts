@@ -2,7 +2,7 @@
  * The project-bound publishable key is intentionally public/low privilege.
  * It is not the secret API key; no new environment variable is required.
  */
-import {createHmac} from "node:crypto";
+import {createHmac,randomInt,randomUUID} from "node:crypto";
 import {isIP} from "node:net";
 import {cookies} from "next/headers";
 import {readStoreConfig} from "./submission-store";
@@ -50,25 +50,53 @@ export async function ownerLoginBudget(req:Request,scope:"owner-login"|"owner-mf
  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_login_budget",{method:"POST",headers:{apikey:config.key,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment,p_ip_hash:hash})});
  return res.ok&&(await res.json())===true;
 }
-export const isFactorId=(value:unknown):value is string=>typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
-export type OwnerStage={stage:"denied"|"verified"}|{stage:"enroll"|"challenge";factorIds:string[]};
+const isUuid=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const emailPattern=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+type Identity={userId:string;sessionId:string;email:string};
+export type OwnerStage={stage:"denied"}|({stage:"verified"|"challenge";challengeId:string|null}&Identity);
 export async function ownerSessionStage(token:unknown):Promise<OwnerStage>{
  const config=ownerConfig();if(!config||!isAccessToken(token))return {stage:"denied"};
  try{
-  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_mfa_state",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment})});
+  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_email_state",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment})});
   if(!res.ok)return {stage:"denied"};
-  const data=await res.json() as {stage?:unknown;factorIds?:unknown};
-  if(data.stage==="verified")return {stage:"verified"};
-  if((data.stage==="challenge"||data.stage==="enroll")&&Array.isArray(data.factorIds)&&data.factorIds.length<=20&&data.factorIds.every(isFactorId))return {stage:data.stage,factorIds:data.factorIds};
+  const d=await res.json() as Record<string,unknown>;
+  if((d.stage==="verified"||d.stage==="challenge")&&isUuid(d.userId)&&isUuid(d.sessionId)&&typeof d.email==="string"&&d.email.length<=254&&emailPattern.test(d.email))return {stage:d.stage,userId:d.userId,sessionId:d.sessionId,email:d.email,challengeId:isUuid(d.challengeId)?d.challengeId:null};
  }catch{}
  return {stage:"denied"};
 }
 export async function ownerSessionAllowed(token:unknown):Promise<boolean>{return (await ownerSessionStage(token)).stage==="verified";}
 export async function currentOwnerStage(){return ownerSessionStage((await cookies()).get(OWNER_COOKIE)?.value);}
 export async function currentOwnerAllowed(){return (await currentOwnerStage()).stage==="verified";}
-export async function ownerAuthCall(token:string,path:string,method:"POST"|"DELETE",body?:object){
- const config=ownerConfig();if(!config||!isAccessToken(token)||!/^\/factors(?:\/[0-9a-f-]{36}(?:\/(?:challenge|verify))?)?$/i.test(path))throw new Error("Unavailable");
- return call(config.url,"/auth/v1"+path,{method,headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+function otpDigest(secret:string,environment:string,session:string,id:string,code:string){return createHmac("sha256",secret).update("owner-email-otp:v1:"+environment+":"+session+":"+id+":"+code).digest("hex");}
+async function otpRpc(name:"issue"|"verify",identity:Identity,id:string,digest:string){
+ const config=ownerConfig();if(!config)throw new Error("Unavailable");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_email_"+name,{method:"POST",headers:{apikey:config.key,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment,p_user_id:identity.userId,p_session_id:identity.sessionId,p_email:identity.email,p_challenge_id:id,p_digest:digest})});
+ if(!res.ok)throw new Error("Owner verification unavailable");
+ return res.json() as Promise<unknown>;
+}
+export async function sendOwnerCode(token:string):Promise<"sent"|"limited"|"unavailable"|"verified"|"denied">{
+ const config=ownerConfig(),state=await ownerSessionStage(token);
+ if(!config||state.stage==="denied")return "denied";
+ if(state.stage==="verified")return "verified";
+ const key=process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY;
+ const from=process.env.PORTFOLIO_RESEND_FROM;
+ if(!key)return "unavailable";
+ const sender=from&&emailPattern.test(from)?"Beng Espoir Portfolio <"+from+">":"Beng Espoir Portfolio <onboarding@resend.dev>";
+ const id=randomUUID(),code=String(randomInt(0,1000000)).padStart(6,"0");
+ const issued=await otpRpc("issue",state,id,otpDigest(config.rateSecret,config.environment,state.sessionId,id,code));
+ if(issued==="limited"||issued==="verified")return issued;
+ if(issued!=="send")return "unavailable";
+ try{
+  const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"portfolio-owner-code/"+id},body:JSON.stringify({from:sender,to:[state.email],subject:"Your portfolio sign-in code",text:"Your one-time owner sign-in code is "+code+". It expires in 5 minutes. Never share this code. If you did not request it, ignore this email."}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
+  if(!res.ok){console.warn("owner_email_delivery_http_"+res.status);return "unavailable";}
+  const receipt=await res.json() as {id?:unknown};
+  return typeof receipt.id==="string"&&receipt.id.length>0?"sent":"unavailable";
+ }catch{console.warn("owner_email_delivery_unconfirmed");return "unavailable";}
+}
+export async function verifyOwnerCode(token:string,code:string):Promise<boolean>{
+ const config=ownerConfig(),state=await ownerSessionStage(token);
+ if(!config||state.stage!=="challenge"||!state.challengeId||!/^\d{6}$/.test(code))return false;
+ return await otpRpc("verify",state,state.challengeId,otpDigest(config.rateSecret,config.environment,state.sessionId,state.challengeId,code))===true&&(await ownerSessionStage(token)).stage==="verified";
 }
 export async function revokeOwnerSession(token:unknown):Promise<boolean>{
  const config=ownerConfig();if(!config||!isAccessToken(token))return false;
