@@ -10,11 +10,13 @@ import Link from "next/link";
 import {projects,reasons,experience,services,insights} from "@/content/home";
 import {Action,Artwork,Icon,SectionHeading,Wordmark} from "./Visuals";
 import {ProjectCard} from "./ProjectCard";
+import {PublishedProjectCard} from "./PublishedProjectCard";
+import type {WorkRecord} from "@/content/work";
 import {Faq,TestimonialRail} from "./Interactions";
 import s from "./site.module.css";
 
-export function SelectedWork(){
- return <section id="work" className={s.section}><SectionHeading title="Let’s have a look at my portfolio" action="View all projects" href="/work"/><div className={s.projectList}>{projects.map(p=><ProjectCard key={p.slug} project={p}/>)}</div></section>;
+export function SelectedWork({records}:{records?:readonly WorkRecord[]}={}){
+ return <section id="work" className={s.section}><SectionHeading title="Let’s have a look at my portfolio" action="View all projects" href="/work"/><div className={s.projectList}>{records?records.map(p=><PublishedProjectCard key={p.slug} project={p}/>):projects.map(p=><ProjectCard key={p.slug} project={p}/>)}</div></section>;
 }
 export function Reasons(){
  return <section id="process" className={s.section}><SectionHeading title="Why work with me?"/><ReasonDeck reasons={reasons.map((r,i)=>({...r,number:(i+1) as ReasonCardProps["number"]}))}/></section>;

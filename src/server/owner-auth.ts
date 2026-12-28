@@ -119,7 +119,7 @@ export async function signInOwner(email:string,password:string):Promise<{token:s
 }
 
 /** Calls owner-only database RPCs with the verified user's JWT, never a service key. */
-export async function ownerProjectRpc(name:"drafts"|"save"|"remove",args:object):Promise<unknown>{
+export async function ownerProjectRpc(name:"drafts"|"save"|"remove"|"publications"|"publish"|"unpublish",args:object):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner verification required");
  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_project_"+(name==="drafts"?"drafts":name),{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});

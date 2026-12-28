@@ -60,8 +60,8 @@ function Overview(){
     <InventoryList items={projectItems().filter(p=>workCatalog.some(w=>w.slug===p.key&&Boolean(w.featured)))}/>
     <SectionLink section="projects">View all projects</SectionLink>
    </Panel>
-   <Panel title="Workspace readiness" description="Project drafts are editable. Public publishing is not enabled.">
-    <ul className={s.readiness}><li><span className={s.dot}/>Owner session verified</li><li><span className={s.dot}/>Project draft editor available</li><li><span className={s.dot}/>Email verification completed</li><li><span className={s.waitDot}/>Private inbox and publishing pending</li></ul>
+   <Panel title="Workspace readiness" description="Project drafts and Preview publishing are available.">
+    <ul className={s.readiness}><li><span className={s.dot}/>Owner session verified</li><li><span className={s.dot}/>Project draft editor available</li><li><span className={s.dot}/>Email verification completed</li><li><span className={s.waitDot}/>Private inbox and production release pending</li></ul>
     <SectionLink section="settings">Security and settings</SectionLink>
    </Panel>
   </div>
@@ -79,7 +79,7 @@ function SectionContent({section}:{section:OwnerSection}){
  case "reading-rooms":return <><Panel title="Configured reading-room entry points" description="Public labels only; these do not indicate that private materials or grants exist."><InventoryList items={Object.entries(readingRooms).map(([slug,room])=>({key:slug,title:room.title,description:room.description,meta:"Request entry point",path:"/reading-room/"+slug}))}/></Panel><Pending title="Access management" description="Approvals, grant issuance and revocation require the future secure management flow."/></>;
  case "inbox":return <Pending title="Submission inbox" description="The public forms remain independent of this workspace. The private inbox will be enabled in a separate, authorization-tested management phase."/>;
  case "analytics":return <Panel title="Analytics not connected" description="No visitor counts, trends or conversion figures are available yet."><div className={s.note}>Analytics integration is planned after the publishing workflow. No sample statistics are presented as real data.</div></Panel>;
- case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>Supabase password + email code</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>Verified for current session</dd></div><div><dt>Data access</dt><dd>Project drafts and public-content inventory</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>No publishing settings, environment secrets or production controls are exposed here.</div></Panel></>;
+ case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>Supabase password + email code</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>Verified for current session</dd></div><div><dt>Data access</dt><dd>Project drafts and public-content inventory</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>Preview publishing is available in Projects. Production controls and secrets are not exposed.</div></Panel></>;
  }
 }
 
@@ -97,7 +97,7 @@ export function OwnerWorkspace({section}:{section:OwnerSection}){
   <main id="owner-main" tabIndex={-1} className={s.main}>
    <header className={s.header}><div><p className={s.eyebrow}>PORTFOLIO MANAGEMENT</p><h1>{current.label}</h1><p>{current.description}</p></div><span className={s.status}><span className={s.dot}/>Authorized session</span></header>
    <div className={s.content}><SectionContent section={section}/></div>
-   <footer className={s.footer}>Private workspace · Draft changes do not affect the live portfolio.</footer>
+   <footer className={s.footer}>Private workspace · Publishing is limited to Preview.</footer>
   </main>
  </div>;
 }

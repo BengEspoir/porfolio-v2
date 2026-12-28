@@ -9,7 +9,7 @@ const groupLabels={other:"Project designs",mobile:"Mobile onboarding",ios:"iOS",
 type Group=keyof typeof groupLabels;
 const phaseLabels={onboarding:"Onboarding",trading:"Trading & trust"} as const;
 type Phase=keyof typeof phaseLabels;
-export function ProjectGallery({images,project}:{images:readonly GalleryRecord[];project?:string}){
+export function ProjectGallery({images,project,managed=false}:{images:readonly GalleryRecord[];project?:string;managed?:boolean}){
  const [selected,setSelected]=useState(0);
  const groups=Array.from(new Set<Group>(images.map(im=>im.group??"other")));
  const image=images[selected]??images[0];
@@ -21,8 +21,8 @@ export function ProjectGallery({images,project}:{images:readonly GalleryRecord[]
  const phases=Array.from(new Set<Phase>(views.map(({im})=>im.phase??"onboarding")));
  const phase=image.phase??"onboarding";
  const sequence=views.filter(({im})=>(im.phase??"onboarding")===phase).map(({im})=>im);
- const activeTitle=project==="dropam"?"Joining a Njangi":phase==="trading"?"Trading and trust":"Getting started";
- const mobileCopy=project==="dropam"?"Selected screens from the membership request journey. The organiser must accept a request before the member can review a deposit.":phase==="trading"?"Selected buyer and farmer tasks, including harvest listings and identity verification. The native application is a design concept.":sequence.length>1?"Selected screens from welcome through account setup, contact verification and marketplace entry. Intermediate steps are omitted; this is a native-app concept.":"Marketplace preview. Additional onboarding artwork is awaiting the source asset upload.";
+ const activeTitle=managed?"Design screens":project==="dropam"?"Joining a Njangi":phase==="trading"?"Trading and trust":"Getting started";
+ const mobileCopy=managed?"Selected artwork from this case study. Choose a screen to inspect it.":project==="dropam"?"Selected screens from the membership request journey. The organiser must accept a request before the member can review a deposit.":phase==="trading"?"Selected buyer and farmer tasks, including harvest listings and identity verification. The native application is a design concept.":sequence.length>1?"Selected screens from welcome through account setup, contact verification and marketplace entry. Intermediate steps are omitted; this is a native-app concept.":"Marketplace preview. Additional onboarding artwork is awaiting the source asset upload.";
  return <section aria-label="Design gallery" data-component="project-gallery">
   {groups.length>1&&<div className={d.filterGroup} role="group" aria-label="Gallery categories" style={{marginBottom:14}}>{groups.map(group=><button key={group} className={d.galleryTab} aria-pressed={activeGroup===group} onClick={()=>setSelected(images.findIndex(im=>(im.group??"other")===group))}>{groupLabels[group]}</button>)}</div>}
   {isSequence?<>
