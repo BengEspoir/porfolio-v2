@@ -9,6 +9,7 @@ import {ProjectDraftManager} from "./ProjectDraftManager";
 import {SubmissionInbox} from "./SubmissionInbox";
 import {PrivateAccessManager} from "./PrivateAccessManager";
 import {InsightManager} from "./InsightManager";
+import {TestimonialManager} from "./TestimonialManager";
 import {OwnerAppControls} from "./OwnerAppControls";
 import {OwnerIcon,type OwnerIconName} from "./OwnerIcon";
 import {projectFilters,type DraftSeed} from "@/content/project-drafts";
@@ -18,7 +19,7 @@ const sections=[
  {key:"overview",label:"Overview",group:"Workspace",description:"Your portfolio at a glance."},
  {key:"projects",label:"Projects",group:"Content",description:"Review your existing projects, galleries and case studies."},
  {key:"insights",label:"Insights",group:"Content",description:"Create, edit and publish articles in Preview."},
- {key:"testimonials",label:"Testimonials",group:"Content",description:"Review the testimonials already in your portfolio."},
+ {key:"testimonials",label:"Testimonials",group:"Content",description:"Manage approved feedback, ratings and display order."},
  {key:"inbox",label:"Submission inbox",group:"Management",description:"Manage CV requests, inquiries and consultation requests."},
  {key:"reading-rooms",label:"Private access",group:"Management",description:"Review access requests, approve reviewers and manage private reading-room codes."},
  {key:"analytics",label:"Analytics",group:"Management",description:"Understand how visitors engage with your portfolio."},
@@ -47,7 +48,6 @@ function InventoryList({items}:{items:readonly {key:string;title:string;descript
  return <ul className={s.inventory}>{items.map(item=><li key={item.key}><div className={s.inventoryText}><strong>{item.title}</strong><span>{item.description}</span><small>{item.meta}</small></div><PublicLink path={item.path}>View live<span className="be-sr-only">: {item.title}</span></PublicLink></li>)}</ul>;
 }
 const projectItems=()=>workCatalog.map(p=>({key:p.slug,title:p.title,description:p.category+" · "+projectContextLabels[p.context],meta:galleryFor(p).length+" gallery items"+(p.featured?" · Featured":""),path:"/work/"+p.slug}));
-const testimonialItems=()=>testimonials.map(p=>({key:p.name,title:p.name,description:p.role,meta:p.quote,path:"/#testimonials"}));
 
 function Overview({otpVerified}:{otpVerified:boolean}){
  const metrics:[OwnerSection,string,number,string][]=[
@@ -64,7 +64,7 @@ function Overview({otpVerified}:{otpVerified:boolean}){
     <InventoryList items={projectItems().filter(p=>workCatalog.some(w=>w.slug===p.key&&Boolean(w.featured)))}/>
     <SectionLink section="projects">View all projects</SectionLink>
    </Panel>
-   <Panel title="Workspace readiness" description="Project and insight drafts, Preview publishing and owner app tools are available.">
+   <Panel title="Workspace readiness" description="Project, insight and testimonial editors, Preview publishing and owner app tools are available.">
     <ul className={s.readiness}><li><span className={s.dot}/>Owner session verified</li><li><span className={s.dot}/>Project draft editor available</li><li><span className={otpVerified?s.dot:s.waitDot}/>{otpVerified?"Email verification completed":"Email OTP temporarily paused"}</li><li><span className={s.dot}/>Preview submission inbox available</li><li><span className={s.dot}/>Private access workflow available</li><li><span className={s.waitDot}/>Production release pending</li></ul>
     <SectionLink section="settings">Security and settings</SectionLink>
    </Panel>
@@ -79,12 +79,12 @@ function SectionContent({section,otpVerified,pauseUntil}:{section:OwnerSection;o
  case "overview":return <Overview otpVerified={otpVerified}/>;
  case "projects":return <ProjectDraftManager seeds={workCatalog.map((p,i):DraftSeed=>({slug:p.slug,existing:true,galleryCount:galleryFor(p).length,document:{title:p.title,category:p.category,context:p.context,role:p.role,summary:p.summary,heading:p.heading,intro:caseStories[p.slug]?.intro??p.intro,sections:(caseStories[p.slug]?.sections??p.sections).map(x=>({title:x.title,copy:x.copy})),filters:projectFilters.filter(x=>p.filters.includes(x)),featured:Boolean(p.featured),order:i+1,preview:p.preview,phone:p.phone??"",website:p.website??"",accent:p.accent,media:{desktop:p.preview?{source:"bundled",name:p.preview}:null,mobile:p.phone?{source:"bundled",name:p.phone}:null,gallery:galleryFor(p).map(g=>({source:"bundled",name:g.name,alt:g.alt,label:g.label,caption:g.caption??"",kind:g.kind,width:g.width,height:g.height,group:g.group,phase:g.phase}))}}}))}/>;;
  case "insights":return <InsightManager/>;
- case "testimonials":return <Panel title={testimonials.length+" testimonials"} description="Existing portfolio entries. No wording or rating is changed in this workspace."><InventoryList items={testimonialItems()}/><div className={s.note}>Adding or editing testimonials is not enabled yet.</div></Panel>;
+ case "testimonials":return <TestimonialManager/>;
  case "reading-rooms":return <PrivateAccessManager otpVerified={otpVerified}/>;
  case "workspace":return <><Panel title="Workspace tools" description="Your content and account settings."><SecondaryLinks/></Panel><OwnerAppControls/><Panel title="Account" description="Manage your current owner session."><OwnerLogout/></Panel></>;
  case "inbox":return <SubmissionInbox otpVerified={otpVerified}/>;
  case "analytics":return <Panel title="Analytics not connected" description="No visitor counts, trends or conversion figures are available yet."><div className={s.note}>Analytics integration is planned after the publishing workflow. No sample statistics are presented as real data.</div></Panel>;
- case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>{pauseUntil?"Password · temporary Preview testing":"Supabase password + email code"}</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>{otpVerified?"Verified for current session":"Temporarily paused for Preview testing"}{pauseUntil&&<><br/>Pause ends {new Date(pauseUntil).toLocaleString("en-GB",{timeZone:"Africa/Douala",dateStyle:"medium",timeStyle:"short"})} (WAT)</>}</dd></div><div><dt>Data access</dt><dd>{otpVerified?"Project drafts, Preview submissions and reading rooms":"Project drafts and fictional workflow test records"}</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>Preview publishing is available in Projects and Insights. Production controls and secrets are not exposed.</div></Panel><OwnerAppControls/><Panel title="Account"><OwnerLogout/></Panel></>;
+ case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>{pauseUntil?"Password · temporary Preview testing":"Supabase password + email code"}</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>{otpVerified?"Verified for current session":"Temporarily paused for Preview testing"}{pauseUntil&&<><br/>Pause ends {new Date(pauseUntil).toLocaleString("en-GB",{timeZone:"Africa/Douala",dateStyle:"medium",timeStyle:"short"})} (WAT)</>}</dd></div><div><dt>Data access</dt><dd>{otpVerified?"Project drafts, Preview submissions and reading rooms":"Project drafts and fictional workflow test records"}</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>Preview publishing is available in Projects, Insights and Testimonials. Production controls and secrets are not exposed.</div></Panel><OwnerAppControls/><Panel title="Account"><OwnerLogout/></Panel></>;
  }
 }
 
