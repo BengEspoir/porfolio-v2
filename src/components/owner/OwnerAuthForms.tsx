@@ -1,6 +1,7 @@
 "use client";
 import {useState,useRef,type FormEvent} from "react";
 import s from "./owner.module.css";
+import {OwnerIcon} from "./OwnerIcon";
 export function OwnerLogin({enabled}:{enabled:boolean}){
  const [pending,setPending]=useState(false),[error,setError]=useState("");
  const lock=useRef(false);
@@ -18,11 +19,11 @@ export function OwnerLogin({enabled}:{enabled:boolean}){
   <label>Email address<input type="email" name="email" required maxLength={254} autoComplete="username" disabled={!enabled||pending}/></label>
   <label>Password<input type="password" name="password" required maxLength={1024} autoComplete="current-password" disabled={!enabled||pending}/></label>
   {error&&<p role="alert" className={s.error}>{error}</p>}
-  <button type="submit" disabled={!enabled||pending}>{pending?"Signing in…":"Sign in"}</button>
+  <button type="submit" disabled={!enabled||pending}><OwnerIcon name="login" size={19}/>{pending?"Signing in…":"Sign in"}</button>
  </form>;
 }
 export function OwnerLogout(){
  const [pending,setPending]=useState(false),[error,setError]=useState("");
  async function logout(){if(pending)return;setPending(true);setError("");try{const res=await fetch("/api/owner/logout",{method:"POST",cache:"no-store"});if(res.ok&&(await res.json()).ok===true){window.location.replace("/owner/login");return;}setError("Sign out was not confirmed. Please try again.");}catch{setError("Sign out was not confirmed. Please try again.");}finally{setPending(false);}}
- return <div className={s.form}><button type="button" onClick={logout} disabled={pending}>{pending?"Signing out…":"Sign out"}</button>{error&&<p className={s.error} role="alert">{error}</p>}</div>;
+ return <div className={s.form}><button type="button" onClick={logout} disabled={pending}><OwnerIcon name="logout" size={19}/>{pending?"Signing out…":"Sign out"}</button>{error&&<p className={s.error} role="alert">{error}</p>}</div>;
 }

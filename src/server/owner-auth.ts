@@ -143,3 +143,12 @@ export async function ownerInboxRpc(name:"list"|"update",args:object):Promise<un
  if(!res.ok)throw new Error("Inbox unavailable");
  return res.json();
 }
+
+/** Private access operations always use the owner's own JWT. */
+export async function ownerAccessRpc(name:"list"|"decision"|"issue"|"revoke"|"room"|"demo_check",args:object):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_access_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ if(!res.ok)throw new Error("Private access unavailable");
+ return res.json();
+}

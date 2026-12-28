@@ -70,3 +70,25 @@
 @media(max-width:1120px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.workspace{display:flex;flex-direction:column}.sidebar{position:static;height:auto;overflow:visible;gap:14px;padding:16px;border-right:0;border-bottom:1px solid #e4e7e9}.navigation{gap:10px}.navGroup{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;align-items:center}.navGroup p{width:100%;margin:0 0 2px}.navGroup a{padding:8px 10px;font-size:12px}.sidebarFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.sidebarFoot>div{margin:0}.sidebarFoot button{min-width:100px}.main{padding:18px 16px 28px;gap:18px}.content{gap:16px}}
 @media(max-width:380px){.metrics{gap:8px}.metric{padding:14px 10px}.metric strong{font-size:30px}.metricArrow{display:none}.shortcuts{grid-template-columns:1fr}.inventory li{align-items:flex-start;flex-direction:column;gap:4px}.inventory .textLink{align-self:flex-start}.main{padding-inline:12px}}
+
+/* Owner-specific responsive shell, with five persistent mobile tabs. */
+.mobileHeader,.bottomNav,.mobileBack{display:none}
+.navGroup a{gap:11px}.navGroup a svg{flex:none}.pageTitle{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}.pageTitle svg{flex:none;color:var(--be-action)}
+.metricTop{display:flex;align-items:center;justify-content:space-between;gap:8px}.metricTop svg{flex:none;color:var(--be-action)}
+.shortcuts a{justify-content:flex-start;gap:10px}.shortcuts a>span{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}.shortcuts a>strong{flex:1}.shortcuts small{font-size:11px;color:var(--be-muted);font-weight:400}.shortcuts a>svg:last-child{margin-left:auto}
+.securityNotice{display:flex;align-items:flex-start;gap:10px}.securityNotice svg{flex:none;color:#a36a10}.main>*{min-width:0}.header>div{min-width:0}.sidebarFoot button{display:flex;justify-content:center;align-items:center;gap:8px}
+@media(max-width:900px){
+ .workspace{display:flex;flex-direction:column;min-height:100svh;min-width:0}
+ .sidebar{display:none}
+ .mobileHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--be-white);border-bottom:1px solid #e4e7e9}
+ .mobileHeader .logo{width:36px;height:36px;border-radius:10px;font-size:22px}.mobileHeader .identity{min-height:44px;gap:10px}.mobileHeader .identity strong{font-size:14px}
+ .mobilePreview{font-size:11px;padding:5px 9px;background:#f0f3f7;border-radius:20px;color:var(--be-muted)}
+ .main{padding:20px 16px calc(108px + env(safe-area-inset-bottom,0px));gap:16px;max-width:100%;width:100%}
+ .header{gap:10px}.header h1{font-size:30px}.pageTitle svg{width:25px;height:25px}.eyebrow{font-size:10px}.content{gap:16px}
+ .bottomNav{position:fixed;z-index:40;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 4px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1px solid #e4e7e9;box-shadow:0 -4px 24px rgb(23 23 23 / 5%);backdrop-filter:blur(16px)}
+ .bottomNav a{min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#596475;font-size:10px;font-weight:550;line-height:1.25;white-space:nowrap}
+ .tabIcon{height:30px;width:46px;max-width:100%;border-radius:10px;display:grid;place-items:center}.bottomNav a[aria-current="page"]{color:#105dea;font-weight:700}.bottomNav a[aria-current="page"] .tabIcon{background:#eaf1ff}
+ .mobileBack{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#105dea;font-weight:600;text-decoration:none;align-self:flex-start}
+}
+@media(max-width:360px){.main{padding-inline:10px}.mobileHeader{padding-inline:12px}.bottomNav a{font-size:9px}.tabIcon{width:40px}.metricTop svg{width:18px;height:18px}.metricTop{align-items:flex-start}.pageTitle{gap:8px}.header h1{font-size:27px}.shortcuts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;transition:none!important}}

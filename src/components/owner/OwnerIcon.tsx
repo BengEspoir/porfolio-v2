@@ -1,0 +1,7 @@
+import {HugeiconsIcon} from "@hugeicons/react";
+import {Home01Icon,Folder01Icon,File01Icon,Message01Icon,Mail01Icon,LockKeyIcon,Analytics01Icon,Settings01Icon,GridViewIcon,Logout01Icon,Login01Icon,Add01Icon,Search01Icon,Refresh01Icon,Edit01Icon,ViewIcon,FloppyDiskIcon,FolderArchiveIcon,Delete01Icon,Cancel01Icon,Upload01Icon,ArrowUp01Icon,ArrowDown01Icon,ArrowLeft01Icon,ArrowRight01Icon,Copy01Icon,CheckmarkCircle01Icon,Key01Icon,StarIcon,Alert01Icon,ArrowUpRight01Icon} from "@hugeicons/core-free-icons";
+const glyphs={overview:Home01Icon,projects:Folder01Icon,insights:File01Icon,testimonials:Message01Icon,inbox:Mail01Icon,"reading-rooms":LockKeyIcon,analytics:Analytics01Icon,settings:Settings01Icon,workspace:GridViewIcon,logout:Logout01Icon,login:Login01Icon,add:Add01Icon,search:Search01Icon,refresh:Refresh01Icon,edit:Edit01Icon,preview:ViewIcon,save:FloppyDiskIcon,archive:FolderArchiveIcon,delete:Delete01Icon,close:Cancel01Icon,upload:Upload01Icon,up:ArrowUp01Icon,down:ArrowDown01Icon,left:ArrowLeft01Icon,right:ArrowRight01Icon,copy:Copy01Icon,check:CheckmarkCircle01Icon,key:Key01Icon,star:StarIcon,alert:Alert01Icon,external:ArrowUpRight01Icon};
+export type OwnerIconName=keyof typeof glyphs;
+export function OwnerIcon({name,size=20,className}:{name:OwnerIconName;size?:number;className?:string}){
+ return <HugeiconsIcon icon={glyphs[name]} size={size} strokeWidth={1.7} color="currentColor" className={className} aria-hidden="true" focusable="false"/>;
+}
