@@ -5,7 +5,7 @@ import {MetricGroup} from "@/components/ui/MetricGroup";
 import {GlassCTA} from "@/components/ui/GlassCTA";
 import {Artwork} from "./Visuals";
 import s from "./site.module.css";
-const primaryLines=["I help teams decide","what to build first."] as const;
+const primaryLines=["I help teams design","and build with clarity."] as const;
 const secondaryLines=["I design and build web and mobile apps, from the words on a button to the code behind it."] as const;
 /** Reserve full text geometry without rendering any untyped letter.
  * Both sentences are independently paced, with the same completion time. */
