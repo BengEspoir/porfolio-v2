@@ -126,3 +126,12 @@ export async function ownerProjectRpc(name:"drafts"|"save"|"remove",args:object)
  if(!res.ok)throw new Error("Project storage unavailable");
  return res.json();
 }
+
+/** Storage requests run with the verified user's JWT; no service key used. */
+export async function ownerMediaRequest(path:string,init:RequestInit={}):Promise<Response>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner verification required");
+ if(!/^\/object\/(?:list\/portfolio-draft-media|(?:authenticated\/)?portfolio-draft-media\/preview\/[a-z0-9-]+\/[0-9a-f-]{36}\.(?:png|jpg|webp))$/.test(path))throw new Error("Invalid media path");
+ const headers=new Headers(init.headers);headers.set("apikey",publishableKey);headers.set("Authorization","Bearer "+token);
+ return fetch(config.url+"/storage/v1"+path,{...init,headers,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+}

@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {currentOwnerAllowed,isSameOriginPost,ownerProjectRpc} from "@/server/owner-auth";
-import {validProject,validSlug} from "@/content/project-drafts";
+import {validProject,validSlug,cleanDraftMedia} from "@/content/project-drafts";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow"}});
@@ -23,7 +23,7 @@ export async function POST(req:Request){
   if(d.action==="save"&&validProject(d.document)&&typeof d.archived==="boolean"){
    // Keep only the known document fields; validation rejects arbitrary URLs and oversized text.
    const p=d.document;
-   const document={title:p.title,category:p.category,context:p.context,role:p.role,summary:p.summary,heading:p.heading,intro:p.intro,sections:p.sections.map(s=>({title:s.title,copy:s.copy})),filters:p.filters,featured:p.featured,order:p.order,preview:p.preview,phone:p.phone,website:p.website,accent:p.accent};
+   const document={title:p.title,category:p.category,context:p.context,role:p.role,summary:p.summary,heading:p.heading,intro:p.intro,sections:p.sections.map(s=>({title:s.title,copy:s.copy})),filters:p.filters,featured:p.featured,order:p.order,preview:p.preview,phone:p.phone,website:p.website,accent:p.accent,...(p.media?{media:cleanDraftMedia(p.media)}:{})};
    const result=await ownerProjectRpc("save",{p_slug:d.slug,p_document:document,p_revision:d.revision,p_archived:d.archived});
    return result==="saved"?reply({ok:true}):reply({ok:false},result==="conflict"?409:result==="limit"?429:400);
   }
