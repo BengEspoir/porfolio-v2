@@ -2,12 +2,12 @@
 import {useEffect,useRef,useState} from "react";
 import {mediaHref,uploadedName,type DraftMedia,type MediaRef,type DraftGalleryImage} from "@/content/project-drafts";
 import s from "./projects.module.css";
-type Props={slug:string;revision:number;archived:boolean;media:DraftMedia;onChange:(m:DraftMedia)=>void;disabled:boolean};
+type Props={slug:string;revision:number;archived:boolean;media:DraftMedia;onChange:(m:DraftMedia)=>void;disabled:boolean;onUploadState:(busy:boolean)=>void};
 const match=(a:MediaRef|null,b:MediaRef)=>a?.source===b.source&&a.name===b.name;
 export function ProjectMediaPreview({slug,media}:{slug:string;media:DraftMedia}){
- return <div className={s.mediaGrid}>{[["Desktop cover",media.desktop],["Mobile cover",media.mobile]] .map(([label,ref])=>ref&&typeof ref==="object"?<figure key={String(label)} className={s.mediaCard}><img src={mediaHref(slug,ref)} alt={String(label)} loading="lazy"/><figcaption>{String(label)}</figcaption></figure>:null)}{media.gallery.map(g=><figure key={g.source+":"+g.name} className={s.mediaCard}><img src={mediaHref(slug,g)} alt={g.alt} loading="lazy"/><figcaption><strong>{g.label}</strong>{g.caption&&<p>{g.caption}</p>}</figcaption></figure>)}</div>;
+ return <div className={s.mediaGrid}>{([["Desktop cover",media.desktop],["Mobile cover",media.mobile]] as const).map(([label,ref])=>ref&&typeof ref==="object"?<figure key={String(label)} className={s.mediaCard}><img src={mediaHref(slug,ref)} alt={String(label)} loading="lazy"/><figcaption>{String(label)}</figcaption></figure>:null)}{media.gallery.map(g=><figure key={g.source+":"+g.name} className={s.mediaCard}><img src={mediaHref(slug,g)} alt={g.alt} loading="lazy"/><figcaption><strong>{g.label}</strong>{g.caption&&<p>{g.caption}</p>}</figcaption></figure>)}</div>;
 }
-export function ProjectMediaEditor({slug,revision,archived,media,onChange,disabled}:Props){
+export function ProjectMediaEditor({slug,revision,archived,media,onChange,disabled,onUploadState}:Props){
  const [library,setLibrary]=useState<MediaRef[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const fileRef=useRef<HTMLInputElement>(null),latest=useRef(media);latest.current=media;
  const canUpload=revision>0&&!archived;
@@ -22,14 +22,14 @@ export function ProjectMediaEditor({slug,revision,archived,media,onChange,disabl
  async function upload(file:File){
   if(disabled||busy||!canUpload)return;setError("");setNotice("");
   if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>3*1024*1024){setError("Choose a PNG, JPEG or WebP file up to 3 MB.");return;}
-  setBusy(true);
+  setBusy(true);onUploadState(true);
   try{
    const bitmap=await createImageBitmap(file),width=bitmap.width,height=bitmap.height;bitmap.close();
    if(width>16000||height>16000||width*height>64000000)throw new Error("Image dimensions exceed the limit.");
    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":file.type},body:file,cache:"no-store"});const d=await r.json();
    if(!r.ok||!uploadedName(d.name))throw new Error(typeof d.error==="string"?d.error:r.status===401?"Session expired. Sign in again.":"Upload could not be confirmed.");
    const ref:MediaRef={source:"uploaded",name:d.name};setLibrary(old=>[ref,...old]);add(ref,file.name.replace(/\.[^.]+$/,""),width,height);setNotice("Uploaded privately. Save your draft to keep gallery changes.");
-  }catch(e){setError(e instanceof Error?e.message:"Upload unavailable.");}finally{setBusy(false);if(fileRef.current)fileRef.current.value="";}
+  }catch(e){setError(e instanceof Error?e.message:"Upload unavailable.");}finally{setBusy(false);onUploadState(false);if(fileRef.current)fileRef.current.value="";}
  }
  function edit(index:number,patch:Partial<DraftGalleryImage>){onChange({...media,gallery:media.gallery.map((g,i)=>i===index?{...g,...patch}:g)});}
  function move(index:number,by:number){const a=[...media.gallery];[a[index],a[index+by]]=[a[index+by],a[index]];onChange({...media,gallery:a});}
