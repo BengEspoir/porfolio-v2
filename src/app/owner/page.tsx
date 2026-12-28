@@ -6,5 +6,5 @@ export default async function OwnerPage(){
  const state=await currentOwnerStage();
  if(state.stage==="denied")redirect("/owner/login");
  if(state.stage!=="verified")redirect("/owner/security");
- return <OwnerWorkspace section="overview"/>;
+ return <OwnerWorkspace section="overview" otpVerified={state.otpVerified} pauseUntil={state.pauseUntil}/>;
 }

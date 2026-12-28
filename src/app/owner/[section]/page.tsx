@@ -9,5 +9,5 @@ export default async function OwnerSectionPage({params}:{params:Promise<{section
  const {section}=await params;
  if(!isOwnerSection(section))notFound();
  if(section==="overview")redirect("/owner");
- return <OwnerWorkspace section={section}/>;
+ return <OwnerWorkspace section={section} otpVerified={state.otpVerified} pauseUntil={state.pauseUntil}/>;
 }
