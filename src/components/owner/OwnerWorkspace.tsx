@@ -5,6 +5,9 @@ import {SourceIcon} from "@/components/ui/SourceIcon";
 import {workCatalog,projectContextLabels,galleryFor} from "@/content/work";
 import {insights,testimonials} from "@/content/home";
 import {readingRooms} from "@/content/reading-rooms";
+import {caseStories} from "@/content/case-stories";
+import {ProjectDraftManager} from "./ProjectDraftManager";
+import {projectFilters,type DraftSeed} from "@/content/project-drafts";
 import s from "./workspace.module.css";
 
 const sections=[
@@ -57,8 +60,8 @@ function Overview(){
     <InventoryList items={projectItems().filter(p=>workCatalog.some(w=>w.slug===p.key&&Boolean(w.featured)))}/>
     <SectionLink section="projects">View all projects</SectionLink>
    </Panel>
-   <Panel title="Workspace readiness" description="Content review is available. Publishing is not enabled.">
-    <ul className={s.readiness}><li><span className={s.dot}/>Owner session verified</li><li><span className={s.dot}/>Read-only inventory available</li><li><span className={s.dot}/>Email verification completed</li><li><span className={s.waitDot}/>Private inbox and editing locked</li></ul>
+   <Panel title="Workspace readiness" description="Project drafts are editable. Public publishing is not enabled.">
+    <ul className={s.readiness}><li><span className={s.dot}/>Owner session verified</li><li><span className={s.dot}/>Project draft editor available</li><li><span className={s.dot}/>Email verification completed</li><li><span className={s.waitDot}/>Private inbox and publishing pending</li></ul>
     <SectionLink section="settings">Security and settings</SectionLink>
    </Panel>
   </div>
@@ -70,18 +73,18 @@ function Overview(){
 function SectionContent({section}:{section:OwnerSection}){
  switch(section){
  case "overview":return <Overview/>;
- case "projects":return <Panel title={workCatalog.length+" projects"} description="Read-only source inventory, not a database-backed editor. Gallery counts reflect the artwork prepared for this Preview build."><InventoryList items={projectItems()}/><div className={s.note}>Creating, editing, drafts, publishing and media uploads will be enabled only after the next security and content-management phases.</div></Panel>;
+ case "projects":return <ProjectDraftManager seeds={workCatalog.map((p,i):DraftSeed=>({slug:p.slug,existing:true,galleryCount:galleryFor(p).length,document:{title:p.title,category:p.category,context:p.context,role:p.role,summary:p.summary,heading:p.heading,intro:caseStories[p.slug]?.intro??p.intro,sections:(caseStories[p.slug]?.sections??p.sections).map(x=>({title:x.title,copy:x.copy})),filters:projectFilters.filter(x=>p.filters.includes(x)),featured:Boolean(p.featured),order:i+1,preview:p.preview,phone:p.phone??"",website:p.website??"",accent:p.accent}}))}/>;;
  case "insights":return <Panel title={insights.length+" insights"} description="The articles currently supplied by the portfolio source."><InventoryList items={insightItems()}/><div className={s.note}>Article editing and publishing are not enabled yet.</div></Panel>;
  case "testimonials":return <Panel title={testimonials.length+" testimonials"} description="Existing portfolio entries. No wording or rating is changed in this workspace."><InventoryList items={testimonialItems()}/><div className={s.note}>Adding or editing testimonials is not enabled yet.</div></Panel>;
  case "reading-rooms":return <><Panel title="Configured reading-room entry points" description="Public labels only; these do not indicate that private materials or grants exist."><InventoryList items={Object.entries(readingRooms).map(([slug,room])=>({key:slug,title:room.title,description:room.description,meta:"Request entry point",path:"/reading-room/"+slug}))}/></Panel><Pending title="Access management" description="Approvals, grant issuance and revocation require the future secure management flow."/></>;
  case "inbox":return <Pending title="Submission inbox" description="The public forms remain independent of this workspace. The private inbox will be enabled in a separate, authorization-tested management phase."/>;
  case "analytics":return <Panel title="Analytics not connected" description="No visitor counts, trends or conversion figures are available yet."><div className={s.note}>Analytics integration is planned after the publishing workflow. No sample statistics are presented as real data.</div></Panel>;
- case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>Supabase password + email code</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>Verified for current session</dd></div><div><dt>Data access</dt><dd>Public-content inventory only</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>No publishing settings, environment secrets or production controls are exposed here.</div></Panel></>;
+ case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>Supabase password + email code</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>Preview only</dd></div><div><dt>Email verification</dt><dd>Verified for current session</dd></div><div><dt>Data access</dt><dd>Project drafts and public-content inventory</dd></div></dl></Panel><Panel title="Publishing" description="The live portfolio remains independent of this Preview workspace."><PublicLink path="/">Open production portfolio</PublicLink><div className={s.note}>No publishing settings, environment secrets or production controls are exposed here.</div></Panel></>;
  }
 }
 
 /** The calling server page must authorize the session on every request.
- * All content currently derives from public source files. No private data access. */
+ * Project draft API independently checks verified owner access. */
 export function OwnerWorkspace({section}:{section:OwnerSection}){
  const current=sections.find(item=>item.key===section)!;
  return <div className={s.workspace} data-owner-workspace={section}>
@@ -94,7 +97,7 @@ export function OwnerWorkspace({section}:{section:OwnerSection}){
   <main id="owner-main" tabIndex={-1} className={s.main}>
    <header className={s.header}><div><p className={s.eyebrow}>PORTFOLIO MANAGEMENT</p><h1>{current.label}</h1><p>{current.description}</p></div><span className={s.status}><span className={s.dot}/>Authorized session</span></header>
    <div className={s.content}><SectionContent section={section}/></div>
-   <footer className={s.footer}>Read-only workspace · Changes to the public portfolio are not enabled here.</footer>
+   <footer className={s.footer}>Private workspace · Draft changes do not affect the live portfolio.</footer>
   </main>
  </div>;
 }
