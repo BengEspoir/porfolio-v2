@@ -53,14 +53,14 @@ export async function ownerLoginBudget(req:Request,scope:"owner-login"|"owner-mf
 const isUuid=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const emailPattern=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 type Identity={userId:string;sessionId:string;email:string};
-export type OwnerStage={stage:"denied"}|({stage:"verified"|"challenge";challengeId:string|null}&Identity);
+export type OwnerStage={stage:"denied"}|({stage:"verified"|"challenge";challengeId:string|null;otpVerified:boolean;pauseUntil:string|null}&Identity);
 export async function ownerSessionStage(token:unknown):Promise<OwnerStage>{
  const config=ownerConfig();if(!config||!isAccessToken(token))return {stage:"denied"};
  try{
   const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_email_state",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment})});
   if(!res.ok)return {stage:"denied"};
   const d=await res.json() as Record<string,unknown>;
-  if((d.stage==="verified"||d.stage==="challenge")&&isUuid(d.userId)&&isUuid(d.sessionId)&&typeof d.email==="string"&&d.email.length<=254&&emailPattern.test(d.email))return {stage:d.stage,userId:d.userId,sessionId:d.sessionId,email:d.email,challengeId:isUuid(d.challengeId)?d.challengeId:null};
+  if((d.stage==="verified"||d.stage==="challenge")&&isUuid(d.userId)&&isUuid(d.sessionId)&&typeof d.email==="string"&&d.email.length<=254&&emailPattern.test(d.email))return {stage:d.stage,userId:d.userId,sessionId:d.sessionId,email:d.email,challengeId:isUuid(d.challengeId)?d.challengeId:null,otpVerified:d.otpVerified===true,pauseUntil:typeof d.pauseUntil==="string"?d.pauseUntil:null};
  }catch{}
  return {stage:"denied"};
 }
@@ -134,4 +134,12 @@ export async function ownerMediaRequest(path:string,init:RequestInit={}):Promise
  if(!/^\/object\/(?:list\/portfolio-draft-media|(?:authenticated\/)?portfolio-draft-media\/preview\/[a-z0-9-]+\/[0-9a-f-]{36}\.(?:png|jpg|webp))$/.test(path))throw new Error("Invalid media path");
  const headers=new Headers(init.headers);headers.set("apikey",publishableKey);headers.set("Authorization","Bearer "+token);
  return fetch(config.url+"/storage/v1"+path,{...init,headers,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+}
+
+export async function ownerInboxRpc(name:"list"|"update",args:object):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_inbox_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ if(!res.ok)throw new Error("Inbox unavailable");
+ return res.json();
 }
