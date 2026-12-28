@@ -2,7 +2,7 @@ import {insights} from "./home";
 import {insightBodies} from "./interior";
 export const insightAssets=["glass-insight","glass-design","glass-engineering"] as const;
 export type InsightDocument={title:string;category:string;copy:string;asset:typeof insightAssets[number];body:string[];featured:boolean;order:number};
-export type InsightEntry={slug:string;document:InsightDocument};
+export type InsightEntry={slug:string;document:InsightDocument;managed?:boolean};
 export type InsightDraft=InsightEntry&{revision:number;archived:boolean};
 export type InsightPublication={slug:string;document:InsightDocument|null;hidden:boolean;publicationId:string;draftRevision:number|null};
 export const originalInsights:InsightEntry[]=insights.map((i,n)=>({slug:i.slug,document:{title:i.title,category:i.category,copy:i.copy,asset:i.asset,body:[...(insightBodies[i.slug]??[])],featured:true,order:n+1}}));

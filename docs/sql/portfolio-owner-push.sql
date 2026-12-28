@@ -18,6 +18,7 @@ alter table portfolio_private.owner_push_events enable row level security;
 revoke all on table portfolio_private.owner_push_events from public,anon,authenticated,service_role;
 grant select,insert on portfolio_private.owner_push_key to service_role;
 grant delete on portfolio_private.owner_push_devices to service_role;
+grant select(id) on portfolio_private.owner_push_devices to service_role;
 create function public.portfolio_owner_push_key(p_public text,p_private jsonb)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare k portfolio_private.owner_push_key%rowtype;

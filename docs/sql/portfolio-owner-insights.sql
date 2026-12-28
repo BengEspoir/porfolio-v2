@@ -25,7 +25,7 @@ create table portfolio_private.insight_publications(
  slug text primary key check(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug)<=80),
  document jsonb,hidden boolean not null default false,publication_id uuid not null default gen_random_uuid(),draft_revision integer,
  published_at timestamptz not null default now(),
- check((hidden and document is null and draft_revision is null) or (not hidden and portfolio_private.valid_insight(document,true) and draft_revision>0))
+ check((hidden and document is null and draft_revision is null) or (not hidden and portfolio_private.valid_insight(document,true) and draft_revision is not null and draft_revision>0))
 );
 alter table portfolio_private.insight_drafts enable row level security;
 revoke all on table portfolio_private.insight_drafts from public,anon,authenticated,service_role;

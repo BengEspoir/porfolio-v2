@@ -8,6 +8,6 @@ export const portfolioInsights=cache(async():Promise<InsightEntry[]>=>{
  if(!r.ok)throw new Error("Preview insights unavailable");
  const rows:unknown=await r.json();if(!Array.isArray(rows)||!rows.every(validInsightPublication))throw new Error("Invalid insight snapshots");
  const map=new Map(originalInsights.map(x=>[x.slug,x]));
- for(const row of rows){if(row.hidden)map.delete(row.slug);else if(row.document)map.set(row.slug,{slug:row.slug,document:row.document});}
+ for(const row of rows){if(row.hidden)map.delete(row.slug);else if(row.document)map.set(row.slug,{slug:row.slug,document:row.document,managed:true});}
  return [...map.values()].sort((a,b)=>a.document.order-b.document.order||a.slug.localeCompare(b.slug));
 });

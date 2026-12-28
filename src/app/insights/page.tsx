@@ -7,5 +7,5 @@ export const metadata:Metadata={title:"Insights"};
 export const dynamic="force-dynamic";
 export default async function InsightsPage(){
  const insights=await portfolioInsights();
- return <InteriorPage><PageIntro eyebrow="INSIGHTS" title="Notes from my work" intro="Decisions I’ve had to make in design and code, and questions I’m still thinking through."/><section className={s.insightGrid} aria-label="Articles">{insights.map(item=><InsightCard key={item.slug} item={{slug:item.slug,...item.document}} managed/>)}</section></InteriorPage>;
+ return <InteriorPage><PageIntro eyebrow="INSIGHTS" title="Notes from my work" intro="Decisions I’ve had to make in design and code, and questions I’m still thinking through."/><section className={s.insightGrid} aria-label="Articles">{insights.map(item=><InsightCard key={item.slug} item={{slug:item.slug,...item.document}} managed={item.managed}/>)}</section></InteriorPage>;
 }

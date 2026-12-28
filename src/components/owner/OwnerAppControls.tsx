@@ -14,10 +14,10 @@ function register(){
 function currentHash(endpoint:string){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(endpoint)).then(x=>Array.from(new Uint8Array(x),v=>v.toString(16).padStart(2,"0")).join(""));}
 function installBootstrap(){
  const manifest=document.createElement("link");manifest.rel="manifest";manifest.href="/api/owner/manifest";manifest.crossOrigin="use-credentials";manifest.dataset.ownerManifest="true";
- if(!document.querySelector("link[data-owner-manifest]"))document.head.appendChild(manifest);
  const prompt=(event:Event)=>{event.preventDefault();installEvent=event as InstallEvent;window.dispatchEvent(new Event("be-install-change"));};
  const done=()=>{installed=true;installEvent=null;window.dispatchEvent(new Event("be-install-change"));};
  window.addEventListener("beforeinstallprompt",prompt);window.addEventListener("appinstalled",done);
+ if(!document.querySelector("link[data-owner-manifest]"))document.head.appendChild(manifest);
  if("serviceWorker" in navigator)void register().catch(()=>{});
  return()=>{window.removeEventListener("beforeinstallprompt",prompt);window.removeEventListener("appinstalled",done);manifest.remove();};
 }
