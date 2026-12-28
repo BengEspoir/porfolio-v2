@@ -1,9 +1,10 @@
 import type {Metadata} from "next";
+import {publicMetadata} from "@/server/seo";
 import {InteriorPage,PageIntro} from "@/components/site/InteriorPage";
 import {CVRequestForm} from "@/components/ui/CVRequestForm";
 import c from "@/components/ui/contact-forms.module.css";
 
-export const metadata:Metadata={title:"Request my CV",description:"Request Beng Espoir’s CV for a role, contract or professional opportunity."};
+export const metadata:Metadata=publicMetadata("/request-cv","Request my CV","Request Beng Espoir’s CV for a product design, software engineering or related professional opportunity.");
 
 export default function RequestCVPage(){
  const email=process.env.PORTFOLIO_INBOX;

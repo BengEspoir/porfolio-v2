@@ -1,5 +1,7 @@
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
+import {publicMetadata,noIndex} from "@/server/seo";
+import {ContentSchema} from "@/components/site/SeoJsonLd";
 import Image from "next/image";
 import {galleryFor,dashboardGalleryFor,mobileGalleryFor,projectContextLabels} from "@/content/work";
 import {caseStories} from "@/content/case-stories";
@@ -14,14 +16,14 @@ import {CaseEvidence,EvidenceBoundary} from "@/components/ui/CaseEvidence";
 import s from "@/components/site/site.module.css";
 import {portfolioWork} from "@/server/preview-publications";
 export const dynamic="force-dynamic";
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const p=(await portfolioWork()).find(x=>x.slug===slug);return p?{title:p.title,description:p.summary,robots:{index:false,follow:false}}:{title:"Project not found"};}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const p=(await portfolioWork()).find(x=>x.slug===slug);return p?publicMetadata("/work/"+slug,p.title+" — Case study",p.summary+" "+p.category+". "+p.role+"."):{title:"Project not found",robots:noIndex};}
 export default async function CaseStudy({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{view?:string|string[]}>}){
  const {slug}=await params;const p=(await portfolioWork()).find(x=>x.slug===slug);if(!p)notFound();
  const {view}=await searchParams;const dashboardImages=dashboardGalleryFor(p);const dashboardMode=view==="dashboard"&&dashboardImages.length>0;const mobileImages=mobileGalleryFor(p);const mobileMode=view==="mobile"&&mobileImages.length>0;
  const story=caseStories[slug];
  const liveWebsite=!p.publishedDraft&&p.casePresentation==="live-website"&&Boolean(p.website);
  const storefront=liveWebsite?galleryFor(p)[0]:undefined;
- return <div className={s.site}><Navigation/><main className={[s.container,s.casePage].join(" ")}>
+ return <div className={s.site}><ContentSchema type="CreativeWork" title={p.title} description={p.publishedDraft?p.intro:story?.intro??p.intro} path={"/work/"+slug} parent={{name:"Selected work",path:"/work"}} category={p.category}/><Navigation/><main className={[s.container,s.casePage].join(" ")}>
   <Action href="/work">View all projects</Action>
   <header className={s.caseIntro}><p className={s.kicker} data-be-reveal>{p.title.toUpperCase()} · {projectContextLabels[p.context].toUpperCase()} · {p.role.toUpperCase()}</p><h1 data-be-reveal>{p.heading}</h1><p data-be-reveal>{p.publishedDraft?p.intro:story?.intro??p.intro}</p></header>
   {story&&<CaseEvidence story={story}/>}

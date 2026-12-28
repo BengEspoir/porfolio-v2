@@ -1,9 +1,10 @@
 import type {Metadata} from "next";
+import {publicMetadata} from "@/server/seo";
 import {InteriorPage,PageIntro} from "@/components/site/InteriorPage";
 import {InsightCard} from "@/components/ui/InsightCard";
 import {portfolioInsights} from "@/server/preview-insights";
 import s from "@/components/site/site.module.css";
-export const metadata:Metadata={title:"Insights"};
+export const metadata:Metadata=publicMetadata("/insights","Insights","Read Beng Espoir’s notes on product design, user experience, software engineering and decisions made while building products.");
 export const dynamic="force-dynamic";
 export default async function InsightsPage(){
  const insights=await portfolioInsights();

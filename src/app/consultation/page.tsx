@@ -1,10 +1,11 @@
 import type {Metadata} from "next";
+import {publicMetadata} from "@/server/seo";
 import {InteriorPage,PageIntro} from "@/components/site/InteriorPage";
 import {ActionButton} from "@/components/ui/ActionButton";
 import {configuredConsultationBookingUrl,consultationProvider} from "@/content/consultation";
 import c from "@/components/ui/contact-forms.module.css";
 
-export const metadata:Metadata={title:"Consultation",description:"Choose a time to discuss your project with Beng Espoir."};
+export const metadata:Metadata=publicMetadata("/consultation","Consultation","Discuss your product goals, design and engineering needs with Beng Espoir. View consultation availability.");
 export const dynamic="force-dynamic";
 
 export default function ConsultationPage(){
