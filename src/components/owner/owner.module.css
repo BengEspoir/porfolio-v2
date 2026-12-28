@@ -15,3 +15,5 @@
 .back{font-size:14px;color:#105dea;text-decoration:underline;align-self:flex-start}
 
 .mfaStack{display:flex;flex-direction:column;gap:14px;min-width:0}.qr{width:192px;height:192px;align-self:center;padding:8px;background:white;border-radius:10px;object-fit:contain}.setupKey{display:block;overflow-wrap:anywhere;user-select:all;margin-top:10px;font-size:13px}.form select{width:100%;min-height:44px;border:1px solid #cfd5da;border-radius:10px;background:white;color:#171717;padding:8px}.form .secondaryButton{background:#f0f4fa;color:#105dea}.notice summary{cursor:pointer}
+
+.form button{display:flex;align-items:center;justify-content:center;gap:8px}.form button svg{flex:none}
