@@ -42,27 +42,33 @@ export async function readLoginBody(req:Request):Promise<{email:string;password:
   return {email:email.trim().toLowerCase(),password};
  }catch{return null;}finally{reader.releaseLock();}
 }
-export async function ownerLoginBudget(req:Request):Promise<boolean>{
+export async function ownerLoginBudget(req:Request,scope:"owner-login"|"owner-mfa"="owner-login"):Promise<boolean>{
  const config=ownerConfig(),ip=req.headers.get("x-vercel-forwarded-for")?.trim();
  if(!config||!ip||!isIP(ip))return false;
  const normalized=ip.includes(":")?new URL("http://["+ip+"]/").hostname:ip;
- const hash=createHmac("sha256",config.rateSecret).update("owner-login:"+normalized).digest("hex");
+ const hash=createHmac("sha256",config.rateSecret).update(scope+":"+normalized).digest("hex");
  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_login_budget",{method:"POST",headers:{apikey:config.key,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment,p_ip_hash:hash})});
  return res.ok&&(await res.json())===true;
 }
-export async function ownerSessionAllowed(token:unknown):Promise<boolean>{
- const config=ownerConfig();
- if(!config||!isAccessToken(token))return false;
+export const isFactorId=(value:unknown):value is string=>typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+export type OwnerStage={stage:"denied"|"verified"}|{stage:"enroll"|"challenge";factorIds:string[]};
+export async function ownerSessionStage(token:unknown):Promise<OwnerStage>{
+ const config=ownerConfig();if(!config||!isAccessToken(token))return {stage:"denied"};
  try{
-  // PostgREST verifies signature, expiry and role before invoking the user-scoped RPC.
-  // The RPC checks live session, account status, owner membership and MFA level.
-  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_session_allowed",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment})});
-  return res.ok&&(await res.json())===true;
- }catch{return false;}
+  const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_mfa_state",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment})});
+  if(!res.ok)return {stage:"denied"};
+  const data=await res.json() as {stage?:unknown;factorIds?:unknown};
+  if(data.stage==="verified")return {stage:"verified"};
+  if((data.stage==="challenge"||data.stage==="enroll")&&Array.isArray(data.factorIds)&&data.factorIds.length<=20&&data.factorIds.every(isFactorId))return {stage:data.stage,factorIds:data.factorIds};
+ }catch{}
+ return {stage:"denied"};
 }
-export async function currentOwnerAllowed(){
- const token=(await cookies()).get(OWNER_COOKIE)?.value;
- return ownerSessionAllowed(token);
+export async function ownerSessionAllowed(token:unknown):Promise<boolean>{return (await ownerSessionStage(token)).stage==="verified";}
+export async function currentOwnerStage(){return ownerSessionStage((await cookies()).get(OWNER_COOKIE)?.value);}
+export async function currentOwnerAllowed(){return (await currentOwnerStage()).stage==="verified";}
+export async function ownerAuthCall(token:string,path:string,method:"POST"|"DELETE",body?:object){
+ const config=ownerConfig();if(!config||!isAccessToken(token)||!/^\/factors(?:\/[0-9a-f-]{36}(?:\/(?:challenge|verify))?)?$/i.test(path))throw new Error("Unavailable");
+ return call(config.url,"/auth/v1"+path,{method,headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
 }
 export async function revokeOwnerSession(token:unknown):Promise<boolean>{
  const config=ownerConfig();if(!config||!isAccessToken(token))return false;
@@ -78,7 +84,7 @@ export async function signInOwner(email:string,password:string):Promise<{token:s
  const data=await res.json() as {access_token?:unknown;expires_in?:unknown};
  const token=data.access_token;
  if(!isAccessToken(token))return null;
- if(typeof data.expires_in!=="number"||!Number.isFinite(data.expires_in)||data.expires_in<=0||!await ownerSessionAllowed(token)){await revokeOwnerSession(token);return null;}
+ if(typeof data.expires_in!=="number"||!Number.isFinite(data.expires_in)||data.expires_in<=0||(await ownerSessionStage(token)).stage==="denied"){await revokeOwnerSession(token);return null;}
  // Do not persist refresh tokens. All access stops within 30 minutes and
  // live membership/session checks invalidate access earlier on revocation.
  return {token,maxAge:Math.min(OWNER_SESSION_SECONDS,Math.floor(data.expires_in))};
