@@ -16,7 +16,7 @@ function source():Source{
 function device():Device{return innerWidth<=600?"mobile":innerWidth<=1024?"tablet":"desktop";}
 async function send(event:AnalyticsEvent){try{const r=await fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(event),keepalive:true,cache:"no-store"});return r.status===204;}catch{return false;}}
 const vital:Parameters<typeof useReportWebVitals>[0]=metric=>{
- if(!allowed()||!initial||!metrics.includes(metric.name as Metric)||!Number.isFinite(metric.value))return;
+ if(!allowed()||!initial||current!==initial||!metrics.includes(metric.name as Metric)||!Number.isFinite(metric.value))return;
  const v=initial;void v.sent.then(ok=>{if(ok)return send({...v.event,kind:metric.name as Metric,value:metric.value});});
 };
 export function PortfolioAnalytics(){
@@ -25,9 +25,10 @@ export function PortfolioAnalytics(){
  useEffect(()=>{
  if(!allowed())return;
  const path=normalizedPath(pathname);
- if(!path){current=null;enteredFromPrivate=true;return;}
+ if(!path){current=null;initial=null;enteredFromPrivate=true;return;}
  if(!visit){visit=crypto.randomUUID();entrySource=source();}
  if(!current||current.event.path!==path){
+ if(initial){initial=null;enteredFromPrivate=true;}
  const e:AnalyticsEvent={id:crypto.randomUUID(),visit,path,kind:"view",source:entrySource,device:device(),value:null};
  const v={event:e,sent:send(e)};current=v;
  if(!initial&&!enteredFromPrivate)initial=v;
