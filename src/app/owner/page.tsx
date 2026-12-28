@@ -1,8 +1,10 @@
 import {redirect} from "next/navigation";
-import {currentOwnerAllowed} from "@/server/owner-auth";
+import {currentOwnerStage} from "@/server/owner-auth";
 import {OwnerWorkspace} from "@/components/owner/OwnerWorkspace";
 export const dynamic="force-dynamic";
 export default async function OwnerPage(){
- if(!await currentOwnerAllowed())redirect("/owner/login");
+ const state=await currentOwnerStage();
+ if(state.stage==="denied")redirect("/owner/login");
+ if(state.stage!=="verified")redirect("/owner/security");
  return <OwnerWorkspace section="overview"/>;
 }
