@@ -117,3 +117,12 @@ export async function signInOwner(email:string,password:string):Promise<{token:s
  // live membership/session checks invalidate access earlier on revocation.
  return {token,maxAge:Math.min(OWNER_SESSION_SECONDS,Math.floor(data.expires_in))};
 }
+
+/** Calls owner-only database RPCs with the verified user's JWT, never a service key. */
+export async function ownerProjectRpc(name:"drafts"|"save"|"remove",args:object):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner verification required");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_project_"+(name==="drafts"?"drafts":name),{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ if(!res.ok)throw new Error("Project storage unavailable");
+ return res.json();
+}
