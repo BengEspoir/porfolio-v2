@@ -7,6 +7,7 @@ import "@/styles/cursor.css";
 import {BrandCursor} from "@/components/ui/BrandCursor";
 import {ProjectCursor} from "@/components/site/MotionEnhancements";
 import { PortfolioMotionProvider } from "@/components/motion/PortfolioMotionProvider";
+import {PortfolioAnalytics} from "@/components/site/PortfolioAnalytics";
 
 const portfolioTitle = "Beng Espoir - Product Designer & Software Engineer";
 const portfolioDescription = "Product Designer and Software Engineer building web and mobile products, from idea and design to development. Explore my work, case studies and experience.";
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en">
       <body>
-        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>
+        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>{process.env.VERCEL_ENV==="preview"&&<PortfolioAnalytics/>}
       </body>
     </html>
   );
