@@ -19,11 +19,11 @@ const vital:Parameters<typeof useReportWebVitals>[0]=metric=>{
  if(!allowed()||!initial||current!==initial||!metrics.includes(metric.name as Metric)||!Number.isFinite(metric.value))return;
  const v=initial;void v.sent.then(ok=>{if(ok)return send({...v.event,kind:metric.name as Metric,value:metric.value});});
 };
-export function PortfolioAnalytics(){
+export function PortfolioAnalytics({production=false}:{production?:boolean}){
  const pathname=usePathname();
  useReportWebVitals(vital);
  useEffect(()=>{
- if(!allowed())return;
+ if(!allowed()||production&&location.hostname!=="bengespoir.vercel.app")return;
  const path=normalizedPath(pathname);
  if(!path){current=null;initial=null;enteredFromPrivate=true;return;}
  if(!visit){visit=crypto.randomUUID();entrySource=source();}
@@ -37,6 +37,6 @@ export function PortfolioAnalytics(){
  const start=()=>{clearTimeout(timer);if(!done&&!closed&&document.visibilityState==="visible")timer=setTimeout(()=>{done=true;void v.sent.then(ok=>{if(ok)return send({...v.event,kind:"engaged"});});},10000);};
  start();document.addEventListener("visibilitychange",start);
  return()=>{closed=true;clearTimeout(timer);document.removeEventListener("visibilitychange",start);};
- },[pathname]);
+ },[pathname,production]);
  return null;
 }

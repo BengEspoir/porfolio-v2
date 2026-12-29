@@ -1,15 +1,16 @@
 import {createHash,randomBytes} from "node:crypto";
 import {NextResponse} from "next/server";
+import {workspaceEnvironment} from "@/server/workspace-environment";
 import {currentOwnerAllowed,isSameOriginPost,ownerAccessRpc} from "@/server/owner-auth";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer"}});
 const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
-const mode=(v:unknown)=>v==="demo"||v==="preview";
+const mode=(v:unknown)=>workspaceEnvironment()==="production"?v==="production":v==="demo"||v==="preview";
 const digest=(code:string)=>createHash("sha256").update(code).digest("hex");
 export async function GET(req:Request){
  if(!await currentOwnerAllowed())return reply({ok:false},401);
- const q=new URL(req.url).searchParams,m=q.get("mode")??"demo",offset=Number(q.get("offset")??0);
+ const q=new URL(req.url).searchParams,m=q.get("mode")??(workspaceEnvironment()==="production"?"production":"demo"),offset=Number(q.get("offset")??0);
  if(!mode(m)||!Number.isInteger(offset)||offset<0||offset>100000)return reply({ok:false},400);
  try{return reply({ok:true,data:await ownerAccessRpc("list",{p_mode:m,p_offset:offset})});}catch{return reply({ok:false},503);}
 }
@@ -23,7 +24,7 @@ export async function POST(req:Request){
  if(!await currentOwnerAllowed())return reply({ok:false},401);
  const d=await read(req);if(!d||!mode(d.mode))return reply({ok:false},400);
  try{
- if(d.action==="room"&&d.mode==="preview"){
+ if(d.action==="room"&&d.mode!=="demo"){
   if(typeof d.title!=="string"||!d.title.trim()||d.title.length>150||typeof d.published!=="boolean"||typeof d.revision!=="number"||!Number.isInteger(d.revision)||d.revision<0||!Array.isArray(d.sections)||!d.sections.length||d.sections.length>40||!d.sections.every(x=>x&&typeof x.title==="string"&&x.title.trim()&&x.title.length<=150&&typeof x.copy==="string"&&x.copy.trim()&&x.copy.length<=10000))return reply({ok:false},400);
   return await ownerAccessRpc("room",{p_title:d.title,p_sections:d.sections.map(x=>({title:x.title,copy:x.copy})),p_published:d.published,p_revision:d.revision})===true?reply({ok:true}):reply({ok:false},409);
  }

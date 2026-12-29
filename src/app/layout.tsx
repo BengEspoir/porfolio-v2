@@ -8,6 +8,7 @@ import {BrandCursor} from "@/components/ui/BrandCursor";
 import {ProjectCursor} from "@/components/site/MotionEnhancements";
 import { PortfolioMotionProvider } from "@/components/motion/PortfolioMotionProvider";
 import {PortfolioAnalytics} from "@/components/site/PortfolioAnalytics";
+import {workspaceEnvironment} from "@/server/workspace-environment";
 import {siteOrigin,homeTitle,homeDescription,socialImagePath} from "@/content/seo";
 import {noIndex} from "@/server/seo";
 
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en">
       <body>
-        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>{process.env.VERCEL_ENV==="preview"&&<PortfolioAnalytics/>}
+        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>{workspaceEnvironment()&&<PortfolioAnalytics production={workspaceEnvironment()==="production"}/>}
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 // Web Push with NO payload. RFC 8292 VAPID (ES256), Node crypto signing.
 import {generateKeyPairSync,createPrivateKey,createHash,sign,type JsonWebKey} from "node:crypto";
-import {readStoreConfig} from "./submission-store";
+import {workspaceEnvironment,workspaceStore,ownerRpcPrefix} from "./workspace-environment";
 type Key={publicKey:string;privateJwk:JsonWebKey};
 const origins=new Set(["https://fcm.googleapis.com","https://updates.push.services.mozilla.com","https://web.push.apple.com"]);
 export function pushEndpoint(v:unknown):v is string{
@@ -8,10 +8,10 @@ export function pushEndpoint(v:unknown):v is string{
  try{const u=new URL(v);return origins.has(u.origin)&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&u.pathname.length>1&&u.href===v;}catch{return false;}
 }
 export const endpointDigest=(v:string)=>createHash("sha256").update(v).digest("hex");
-function config(){if(process.env.VERCEL_ENV!=="preview")return null;const c=readStoreConfig(process.env);return c?.url==="https://xayoyhsvnqozorelxzia.supabase.co"?c:null;}
+function config(){return workspaceStore(workspaceEnvironment());}
 async function rpc(name:"key"|"claim"|"forget",args:object){
- const c=config();if(!c)throw new Error("Preview push unavailable");
- const r=await fetch(c.url+"/rest/v1/rpc/portfolio_owner_push_"+name,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+ const c=config();if(!c)throw new Error("Workspace push unavailable");
+ const r=await fetch(c.url+"/rest/v1/rpc/"+ownerRpcPrefix(c.environment)+"push_"+name,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
  if(!r.ok)throw new Error("Push storage unavailable");return r.json() as Promise<unknown>;
 }
 async function getKey(create:boolean):Promise<Key|null>{
