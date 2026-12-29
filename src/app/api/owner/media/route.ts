@@ -2,15 +2,18 @@ import {randomUUID} from "node:crypto";
 import {NextResponse} from "next/server";
 import {currentOwnerAllowed,isSameOriginPost,ownerMediaRequest,ownerProjectRpc} from "@/server/owner-auth";
 import {uploadedName,validSlug} from "@/content/project-drafts";
+import {workspaceEnvironment,workspaceMediaBucket} from "@/server/workspace-environment";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=40;
-const MAX=3*1024*1024,BUCKET="portfolio-draft-media";
+const MAX=3*1024*1024;
+const environment=()=>workspaceEnvironment()??"preview";
+const bucket=()=>workspaceMediaBucket(environment());
 const safeHeaders={"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"};
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:safeHeaders});
 const typeFor=(name:string)=>name.endsWith(".png")?"image/png":name.endsWith(".jpg")?"image/jpeg":"image/webp";
 async function list(slug:string){
- const res=await ownerMediaRequest("/object/list/"+BUCKET,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefix:"preview/"+slug,limit:101,offset:0,sortBy:{column:"created_at",order:"desc"}})});
+ const res=await ownerMediaRequest("/object/list/"+bucket(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefix:environment()+"/"+slug,limit:101,offset:0,sortBy:{column:"created_at",order:"desc"}})});
  if(!res.ok)throw new Error("Media list unavailable");
  const data:unknown=await res.json();
  if(!Array.isArray(data))throw new Error("Invalid media response");
@@ -47,7 +50,7 @@ export async function GET(req:Request){
  try{
   if(name===null)return reply({ok:true,files:await list(slug)});
   if(!uploadedName(name))return reply({ok:false},400);
-  const r=await ownerMediaRequest("/object/authenticated/"+BUCKET+"/preview/"+slug+"/"+name);
+  const r=await ownerMediaRequest("/object/authenticated/"+bucket()+"/"+environment()+"/"+slug+"/"+name);
   if(!r.ok||!r.body)return reply({ok:false},404);
   return new Response(r.body,{headers:{...safeHeaders,"Content-Type":typeFor(name),"Content-Security-Policy":"default-src 'none'; sandbox","Content-Disposition":"inline"}});
  }catch{return reply({ok:false},503);}
@@ -66,7 +69,7 @@ export async function POST(req:Request){
   const image=imageType(bytes);
   if(!image||req.headers.get("content-type")!==image.type)return reply({ok:false,error:"Use a valid PNG, JPEG or static WebP image, up to 3 MB."},415);
   const name=randomUUID()+"."+image.ext;
-  const r=await ownerMediaRequest("/object/"+BUCKET+"/preview/"+slug+"/"+name,{method:"POST",headers:{"Content-Type":image.type,"x-upsert":"false","Cache-Control":"0"},body:new Uint8Array(bytes)});
+  const r=await ownerMediaRequest("/object/"+bucket()+"/"+environment()+"/"+slug+"/"+name,{method:"POST",headers:{"Content-Type":image.type,"x-upsert":"false","Cache-Control":"0"},body:new Uint8Array(bytes)});
   return r.ok?reply({ok:true,name}):reply({ok:false,error:"Storage did not accept the upload."},502);
  }catch{return reply({ok:false},503);}
 }
