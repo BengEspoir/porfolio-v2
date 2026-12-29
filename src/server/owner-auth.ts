@@ -5,18 +5,17 @@
 import {createHmac,randomInt,randomUUID} from "node:crypto";
 import {isIP} from "node:net";
 import {cookies} from "next/headers";
-import {readStoreConfig} from "./submission-store";
+import {workspaceEnvironment,workspaceStore,ownerRpcPrefix,workspaceMediaBucket} from "./workspace-environment";
 
-const projectUrl="https://xayoyhsvnqozorelxzia.supabase.co";
 const publishableKey="sb_publishable_4RdQXzlMrIR9h9fMmJQY1g_FzPAL_SM";
 export const OWNER_COOKIE="__Host-be-owner";
 export const OWNER_SESSION_SECONDS=1800;
 
 function ownerConfig(){
- // Preview-only until owner account and end-to-end security checks are complete.
- if(process.env.VERCEL_ENV!=="preview")return null;
- const store=readStoreConfig(process.env);
- return store?.url===projectUrl?{...store,environment:"preview" as const}:null;
+ const env=workspaceEnvironment(),store=workspaceStore(env);
+ if(!store)return null;
+ if(env==="production"&&(!process.env.RESEND_API_KEY||!process.env.PORTFOLIO_RESEND_FROM||!emailPattern.test(process.env.PORTFOLIO_RESEND_FROM)||/@(?:[^@.]+\.)*resend\.dev$/i.test(process.env.PORTFOLIO_RESEND_FROM)))return null;
+ return store;
 }
 export function ownerAuthEnabled(){return ownerConfig()!==null;}
 export function isAccessToken(value:unknown):value is string{
@@ -78,7 +77,7 @@ export async function sendOwnerCode(token:string):Promise<"sent"|"limited"|"unav
  const config=ownerConfig(),state=await ownerSessionStage(token);
  if(!config||state.stage==="denied")return "denied";
  if(state.stage==="verified")return "verified";
- const key=process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY;
+ const key=config.environment==="preview"?(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY):process.env.RESEND_API_KEY;
  const from=process.env.PORTFOLIO_RESEND_FROM;
  if(!key)return "unavailable";
  const sender=from&&emailPattern.test(from)?"Beng Espoir Portfolio <"+from+">":"Beng Espoir Portfolio <onboarding@resend.dev>";
@@ -123,7 +122,7 @@ export async function signInOwner(email:string,password:string):Promise<{token:s
 export async function ownerProjectRpc(name:"drafts"|"save"|"remove"|"publications"|"publish"|"unpublish",args:object):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner verification required");
- const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_project_"+(name==="drafts"?"drafts":name),{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"project_"+(name==="drafts"?"drafts":name),{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
  if(!res.ok)throw new Error("Project storage unavailable");
  return res.json();
 }
@@ -132,7 +131,9 @@ export async function ownerProjectRpc(name:"drafts"|"save"|"remove"|"publication
 export async function ownerMediaRequest(path:string,init:RequestInit={}):Promise<Response>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner verification required");
- if(!/^\/object\/(?:list\/portfolio-draft-media|(?:authenticated\/)?portfolio-draft-media\/preview\/[a-z0-9-]+\/[0-9a-f-]{36}\.(?:png|jpg|webp))$/.test(path))throw new Error("Invalid media path");
+ const bucket=workspaceMediaBucket(config.environment);
+ const objectPath=new RegExp("^/object/(?:authenticated/)?"+bucket+"/"+config.environment+"/[a-z0-9-]+/[0-9a-f-]{36}\\.(?:png|jpg|webp)$");
+ if(path!=="/object/list/"+bucket&&!objectPath.test(path))throw new Error("Invalid media path");
  const headers=new Headers(init.headers);headers.set("apikey",publishableKey);headers.set("Authorization","Bearer "+token);
  return fetch(config.url+"/storage/v1"+path,{...init,headers,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
 }
@@ -140,7 +141,7 @@ export async function ownerMediaRequest(path:string,init:RequestInit={}):Promise
 export async function ownerInboxRpc(name:"list"|"update",args:object):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
- const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_inbox_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"inbox_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
  if(!res.ok)throw new Error("Inbox unavailable");
  return res.json();
 }
@@ -149,7 +150,7 @@ export async function ownerInboxRpc(name:"list"|"update",args:object):Promise<un
 export async function ownerAccessRpc(name:"list"|"decision"|"issue"|"revoke"|"room"|"demo_check",args:object):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
- const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_access_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"access_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
  if(!res.ok)throw new Error("Private access unavailable");
  return res.json();
 }
@@ -157,27 +158,27 @@ export async function ownerAccessRpc(name:"list"|"decision"|"issue"|"revoke"|"ro
 export async function ownerInsightRpc(name:"drafts"|"publications"|"save"|"remove"|"publish",args:object):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
- const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_insight_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"insight_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
  if(!res.ok)throw new Error("Insight storage unavailable");return res.json();
 }
 
 export async function ownerPushDevice(action:"list"|"subscribe"|"remove"|"test",id:string|null=null,endpoint:string|null=null,label:string|null=null):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
- const r=await call(config.url,"/rest/v1/rpc/portfolio_owner_push_device",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_action:action,p_id:id,p_endpoint:endpoint,p_label:label})});
+ const r=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"push_device",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_action:action,p_id:id,p_endpoint:endpoint,p_label:label})});
  if(!r.ok)throw new Error("Push settings unavailable");return r.json();
 }
 
 export async function ownerTestimonialRpc(name:"drafts"|"publications"|"save"|"remove"|"publish",args:object):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
- const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_testimonial_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
+ const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"testimonial_"+name,{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args)});
  if(!res.ok)throw new Error("Testimonial storage unavailable");return res.json();
 }
 
 export async function ownerAnalyticsReport(days:number):Promise<unknown>{
  const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
  if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
- const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_analytics_report",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_days:days})});
+ const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"analytics_report",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_days:days})});
  if(!res.ok)throw new Error("Analytics unavailable");return res.json();
 }

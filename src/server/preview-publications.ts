@@ -1,18 +1,14 @@
-/** Preview rendering only; service-role reads are restricted to published snapshots. */
+/** Environment-scoped rendering; service-role reads are restricted to published snapshots. */
 import {cache} from "react";
-import {readStoreConfig} from "./submission-store";
+import {publishedStore,ownerRpcPrefix,workspaceMediaBucket} from "./workspace-environment";
 import {validPublication,publicMediaHref,uploadedName,validSlug,type ProjectPublication} from "@/content/project-drafts";
 import {workCatalog,directoryOrder,type WorkRecord} from "@/content/work";
 
-function config(){
- if(process.env.VERCEL_ENV!=="preview")return null;
- const store=readStoreConfig(process.env);
- return store?.url==="https://xayoyhsvnqozorelxzia.supabase.co"?store:null;
-}
+const config=publishedStore;
 export const getPreviewPublications=cache(async(slug:string|null=null):Promise<ProjectPublication[]>=>{
  const store=config();if(!store)return [];
- const res=await fetch(store.url+"/rest/v1/rpc/portfolio_owner_project_publications",{method:"POST",headers:{apikey:store.key,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
- if(!res.ok)throw new Error("Preview publication data unavailable");
+ const res=await fetch(store.url+"/rest/v1/rpc/"+ownerRpcPrefix(store.environment)+"project_publications",{method:"POST",headers:{apikey:store.key,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+ if(!res.ok)throw new Error("Published project data unavailable");
  const rows:unknown=await res.json();
  if(!Array.isArray(rows)||!rows.every(validPublication))throw new Error("Invalid published project data");
  return rows;
@@ -38,7 +34,7 @@ export async function publishedImage(slug:string,name:string):Promise<Response|n
  const publication=(await getPreviewPublications(slug)).find(x=>x.slug===slug);
  const m=publication?.document.media;
  if(!m||![m.desktop,m.mobile,...m.gallery].some(ref=>ref?.source==="uploaded"&&ref.name===name))return null;
- const res=await fetch(store.url+"/storage/v1/object/authenticated/portfolio-draft-media/preview/"+slug+"/"+name,{headers:{apikey:store.key},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+ const res=await fetch(store.url+"/storage/v1/object/authenticated/"+workspaceMediaBucket(store.environment)+"/"+store.environment+"/"+slug+"/"+name,{headers:{apikey:store.key},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
  if(!res.ok||!res.body)return null;
  const type=name.endsWith(".png")?"image/png":name.endsWith(".jpg")?"image/jpeg":"image/webp";
  return new Response(res.body,{headers:{"Content-Type":type,"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; sandbox"}});
