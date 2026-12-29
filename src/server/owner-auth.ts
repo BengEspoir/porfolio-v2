@@ -60,7 +60,7 @@ export async function ownerSessionStage(token:unknown):Promise<OwnerStage>{
   const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_email_state",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment})});
   if(!res.ok)return {stage:"denied"};
   const d=await res.json() as Record<string,unknown>;
-  if((d.stage==="verified"||d.stage==="challenge")&&isUuid(d.userId)&&isUuid(d.sessionId)&&typeof d.email==="string"&&d.email.length<=254&&emailPattern.test(d.email))return {stage:d.stage,userId:d.userId,sessionId:d.sessionId,email:d.email,challengeId:isUuid(d.challengeId)?d.challengeId:null,otpVerified:d.otpVerified===true,pauseUntil:typeof d.pauseUntil==="string"?d.pauseUntil:null};
+  if((d.stage==="verified"&&d.otpVerified===true||d.stage==="challenge")&&isUuid(d.userId)&&isUuid(d.sessionId)&&typeof d.email==="string"&&d.email.length<=254&&emailPattern.test(d.email))return {stage:d.stage,userId:d.userId,sessionId:d.sessionId,email:d.email,challengeId:isUuid(d.challengeId)?d.challengeId:null,otpVerified:d.otpVerified===true,pauseUntil:typeof d.pauseUntil==="string"?d.pauseUntil:null};
  }catch{}
  return {stage:"denied"};
 }
@@ -102,7 +102,8 @@ export async function revokeOwnerSession(token:unknown):Promise<boolean>{
  const config=ownerConfig();if(!config||!isAccessToken(token))return false;
  try{
   const res=await call(config.url,"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token}});
-  return res.ok;
+  // An expired or explicitly unauthorized token cannot authorize another owner request.
+  return res.ok||res.status===401;
  }catch{return false;}
 }
 export async function signInOwner(email:string,password:string):Promise<{token:string;maxAge:number}|null>{
