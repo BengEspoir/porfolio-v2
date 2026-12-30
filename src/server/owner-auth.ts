@@ -5,6 +5,7 @@
 import {createHmac,randomInt,randomUUID} from "node:crypto";
 import {isIP} from "node:net";
 import {cookies} from "next/headers";
+import {emailConfiguration,deliverPortfolioEmail} from "./email-delivery";
 import {workspaceEnvironment,workspaceStore,ownerRpcPrefix,workspaceMediaBucket} from "./workspace-environment";
 
 const publishableKey="sb_publishable_4RdQXzlMrIR9h9fMmJQY1g_FzPAL_SM";
@@ -14,7 +15,7 @@ export const OWNER_SESSION_SECONDS=1800;
 function ownerConfig(){
  const env=workspaceEnvironment(),store=workspaceStore(env);
  if(!store)return null;
- if(env==="production"&&(!process.env.RESEND_API_KEY||!process.env.PORTFOLIO_RESEND_FROM||!emailPattern.test(process.env.PORTFOLIO_RESEND_FROM)||/@(?:[^@.]+\.)*resend\.dev$/i.test(process.env.PORTFOLIO_RESEND_FROM)))return null;
+ if(env==="production"&&!emailConfiguration(env))return null;
  return store;
 }
 export function ownerAuthEnabled(){return ownerConfig()!==null;}
@@ -77,20 +78,14 @@ export async function sendOwnerCode(token:string):Promise<"sent"|"limited"|"unav
  const config=ownerConfig(),state=await ownerSessionStage(token);
  if(!config||state.stage==="denied")return "denied";
  if(state.stage==="verified")return "verified";
- const key=config.environment==="preview"?(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY):process.env.RESEND_API_KEY;
- const from=process.env.PORTFOLIO_RESEND_FROM;
- if(!key)return "unavailable";
- const sender=from&&emailPattern.test(from)?"Beng Espoir Portfolio <"+from+">":"Beng Espoir Portfolio <onboarding@resend.dev>";
+ const mail=emailConfiguration(config.environment);
+ if(!mail)return "unavailable";
  const id=randomUUID(),code=String(randomInt(0,1000000)).padStart(6,"0");
  const issued=await otpRpc("issue",state,id,otpDigest(config.rateSecret,config.environment,state.sessionId,id,code));
  if(issued==="limited"||issued==="verified")return issued;
  if(issued!=="send")return "unavailable";
- try{
-  const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"portfolio-owner-code/"+id},body:JSON.stringify({from:sender,to:[state.email],subject:"Your portfolio sign-in code",text:"Your one-time owner sign-in code is "+code+". It expires in 5 minutes. Never share this code. If you did not request it, ignore this email."}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
-  if(!res.ok){console.warn("owner_email_delivery_http_"+res.status);return "unavailable";}
-  const receipt=await res.json() as {id?:unknown};
-  return typeof receipt.id==="string"&&receipt.id.length>0?"sent":"unavailable";
- }catch{console.warn("owner_email_delivery_unconfirmed");return "unavailable";}
+ const outcome=await deliverPortfolioEmail(mail,{to:state.email,subject:"Your portfolio sign-in code",text:"Your one-time owner sign-in code is "+code+". It expires in 5 minutes. Never share this code. If you did not request it, ignore this email.",idempotencyKey:"portfolio-owner-code/"+id});
+ return outcome.ok?"sent":"unavailable";
 }
 export async function verifyOwnerCode(token:string,code:string):Promise<boolean>{
  const config=ownerConfig(),state=await ownerSessionStage(token);
