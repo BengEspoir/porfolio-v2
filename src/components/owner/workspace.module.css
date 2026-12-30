@@ -92,3 +92,7 @@
 }
 @media(max-width:360px){.main{padding-inline:10px}.mobileHeader{padding-inline:12px}.bottomNav a{font-size:9px}.tabIcon{width:40px}.metricTop svg{width:18px;height:18px}.metricTop{align-items:flex-start}.pageTitle{gap:8px}.header h1{font-size:27px}.shortcuts{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;transition:none!important}}
+
+.workspace{position:relative}.headerActions{display:flex;align-items:center;gap:12px;flex:none}.headerActions .status{margin:0}
+@media(max-width:900px){.mobileHeader{padding-right:70px}.headerActions{flex-wrap:wrap}.mobileHeader .identity{min-width:0}.mobileHeader .identity strong{white-space:nowrap}.mobilePreview{flex:none}}
+@media(max-width:360px){.mobileHeader{padding-right:62px}.mobileHeader .identity{gap:7px}.mobileHeader .identity strong{font-size:13px}.mobileHeader .identity small{font-size:10px}.mobilePreview{padding-inline:6px}}
