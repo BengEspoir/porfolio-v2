@@ -1,4 +1,5 @@
 import {projects,type FeaturedProject} from "./home";
+import {publicMediaHref,type ProjectDraft} from "./project-drafts";
 import {extendedArtworkReady} from "./extended-artwork";
 import {caseStudyArtworkReady} from "./case-artwork";
 import {mobileJourneyArtworkReady} from "./mobile-artwork";
@@ -8,6 +9,7 @@ export type WorkContext="all"|ProjectContext;
 export const projectContextLabels:Record<ProjectContext,string>={academic:"Academic project",independent:"Independent project",professional:"Professional project"};
 const featuredContexts:Record<FeaturedProject["slug"],ProjectContext>={"vyroq-ai":"professional",agriculnet:"academic",dropam:"independent"};
 export type WorkRecord={
+ publishedDraft?:ProjectDraft;
  slug:string;title:string;category:string;context:ProjectContext;role:string;summary:string;heading:string;intro:string;
  sections:readonly {title:string;copy:string}[];filters:readonly WorkCategory[];
  preview:string;phone?:string;accent:string;featured?:FeaturedProject;website?:string;casePresentation?:"live-website";
@@ -23,7 +25,7 @@ export const workCatalog:readonly WorkRecord[]=[...main,
 ];
 export const directoryOrder=["agriculnet","dropam","vyroq-ai","mazal-cosmetics","shanor-cosmetics","oneplace","afriksabify",...(caseStudyArtworkReady?["zoro-bids-dashboard"]:[])];
 export const artworkDimensions:Record<string,readonly [number,number]>={"agriculnet-full-web":[1440,2598],"agriculnet-full-phone":[624,2576],"agriculnet-full-ios":[624,1416],"agriculnet-full-android":[624,1396],"agriculnet-full-verification":[1440,1080],"dropam-full-ios":[507,1098],"dropam-full-android":[536,1160],"dropam-full-web":[1248,4600],"oneplace-full":[860,3180],"mazal-full":[1348,866],"shanor-full":[1517,774],"vyroq-full":[1600,1844],"afriksabify-full":[1355,604],"dropam-ios-1":[507,1098],"dropam-ios-2":[507,1098],"dropam-ios-3":[507,1098],"dropam-ios-4":[507,1098],"dropam-ios-5":[507,1098],"dropam-android-1":[536,1160],"dropam-android-2":[536,1160],"dropam-android-3":[536,1160],"dropam-android-4":[536,1160],"dropam-android-5":[536,1160],"glass-insight-2":[800,688],"glass-insight-3":[700,602],"oneplace-card":[1600,3325],"oneplace-phone":[720,1624],"mazal-phone":[622,1706]};
-export type GalleryRecord={name:string;alt:string;width:number;height:number;kind:"desktop"|"mobile";label:string;group?:"mobile"|"web"|"dashboard"|"ios"|"android";phase?:"onboarding"|"trading";caption?:string};
+export type GalleryRecord={src?:string;name:string;alt:string;width:number;height:number;kind:"desktop"|"mobile";label:string;group?:"mobile"|"web"|"dashboard"|"ios"|"android";phase?:"onboarding"|"trading";caption?:string};
 const curatedGallery:readonly (GalleryRecord&{project:string})[]=[
   {
     "project": "oneplace",
@@ -225,7 +227,7 @@ const curatedGallery:readonly (GalleryRecord&{project:string})[]=[
   }
 ];
 function curatedFor(slug:string):GalleryRecord[]{return caseStudyArtworkReady?curatedGallery.filter(im=>im.project===slug):[];}
-export function dashboardGalleryFor(p:WorkRecord):GalleryRecord[]{return curatedFor(p.slug).filter(im=>im.group==="dashboard");}
+export function dashboardGalleryFor(p:WorkRecord):GalleryRecord[]{return (p.publishedDraft?galleryFor(p):curatedFor(p.slug)).filter(im=>im.group==="dashboard");}
 function art(name:string,label:string,title:string,kind:"desktop"|"mobile"):GalleryRecord{
  const [width,height]=artworkDimensions[name];return {name:name+".webp",alt:title+" "+label,width,height,kind,label};
 }
@@ -444,11 +446,13 @@ function dropamMobileGallery(p:WorkRecord):GalleryRecord[]{
  return (["ios","android"] as const).flatMap(group=>labels.map((label,i)=>({...art("dropam-"+group+"-"+(i+1),label,p.title,"mobile"),group,alt:(group==="ios"?"iOS":"Android")+" - "+label,phase:"onboarding" as const})));
 }
 export function mobileGalleryFor(p:WorkRecord):GalleryRecord[]{
+ if(p.publishedDraft)return galleryFor(p).filter(im=>im.group==="ios"||im.group==="android"||im.group==="mobile"||im.kind==="mobile");
  if(p.slug==="agriculnet")return agriculnetMobileGallery(p);
  if(p.slug==="dropam")return dropamMobileGallery(p);
  return curatedFor(p.slug).filter(im=>im.group==="mobile");
 }
 export function galleryFor(p:WorkRecord):GalleryRecord[]{
+ if(p.publishedDraft)return (p.publishedDraft.media?.gallery??[]).map(g=>({...g,src:publicMediaHref(p.slug,g),width:g.width??(g.kind==="mobile"?500:1200),height:g.height??(g.kind==="mobile"?1080:800)}));
  const curated=curatedFor(p.slug);
  if(curated.length&&(p.slug==="oneplace"||p.slug==="zoro-bids-dashboard"))return curated;
  if(extendedArtworkReady){

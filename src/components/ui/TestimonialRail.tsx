@@ -1,16 +1,16 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {testimonials} from "@/content/home";
+import {originalDisplayTestimonials,testimonialInitials,type DisplayTestimonial} from "@/content/managed-testimonials";
 import {Artwork} from "@/components/site/Visuals";
 import s from "@/components/site/site.module.css";
 
-const count=testimonials.length;
 type Controller={select:(index:number)=>void;pause:(ms:number)=>void};
 /** Continuous cyclic motion, with real pagination and no drag-only controls.
  * Identical visual copies surround the original accessible set. The scroll
  * offset is normalized by exactly one set, so the seam is invisible.
  */
-export function TestimonialRail(){
+export function TestimonialRail({records=originalDisplayTestimonials}:{records?:readonly DisplayTestimonial[]}={}){
+ const count=records.length;
  const section=useRef<HTMLElement>(null),rail=useRef<HTMLDivElement>(null);
  const controller=useRef<Controller|null>(null),indexRef=useRef(0);
  const [active,setActive]=useState(0);
@@ -122,25 +122,26 @@ export function TestimonialRail(){
   document.addEventListener("visibilitychange",onVisibility);window.addEventListener("resize",measure,{passive:true});window.addEventListener("be-motion-preference",measure);media.addEventListener("change",measure);
   measure();
   return()=>{disposed=true;stop();window.clearTimeout(timer);obs?.disconnect();resize?.disconnect();controller.current=null;el.removeEventListener("scroll",onScroll);el.removeEventListener("keydown",onKey);el.removeEventListener("pointerdown",touch);host.removeEventListener("mouseenter",enter);host.removeEventListener("mouseleave",leave);host.removeEventListener("focusin",focusIn);host.removeEventListener("focusout",focusOut);document.removeEventListener("visibilitychange",onVisibility);window.removeEventListener("resize",measure);window.removeEventListener("be-motion-preference",measure);media.removeEventListener("change",measure);delete el.dataset.quoteLoop;};
- },[]);
+ },[count,records]);
  function cards(set:"before"|"original"|"after"){
   const clone=set!=="original";
-  return testimonials.map((t,i)=><article key={set+"-"+t.name} className={s.testimonial} data-quote-set={set} data-quote-index={i} aria-hidden={clone?true:undefined}>
+  return records.map((t,i)=><article key={set+"-"+t.id} className={s.testimonial} data-quote-set={set} data-quote-index={i} aria-hidden={clone?true:undefined}>
    <div className={s.testimonialSurface} data-quote-surface>
-    <div className={s.testimonialPerson}><div className={s.testimonialAvatar}><Artwork name={t.portrait+".webp"}/></div><div><strong>{t.name}</strong><span>{t.role}</span></div></div>
-    {t.paraphrased&&t.rating!==5?<p className={s.testimonialParaphrase}>Paraphrased feedback</p>:<div className={s.rating} aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span> 5.0</div>}
+    <div className={s.testimonialPerson}><div className={s.testimonialAvatar}>{t.portrait?<Artwork name={t.portrait+".webp"}/>:<span className={s.testimonialInitials} aria-hidden="true">{testimonialInitials(t.name)}</span>}</div><div><strong>{t.name}</strong><span>{t.role}</span></div></div>
+    {t.rating!==null&&<div className={s.rating} aria-label={t.rating+" out of 5 stars"}><span aria-hidden="true">{"★".repeat(t.rating)}{"☆".repeat(5-t.rating)}</span> {t.rating.toFixed(1)}</div>}{t.paraphrased&&(t.managed||t.rating!==5)&&<p className={s.testimonialParaphrase}>Paraphrased feedback</p>}
     <blockquote>{t.paraphrased?t.quote:"“"+t.quote+"”"}</blockquote>
    </div>
   </article>);
  }
+ if(count===0)return null;
  return <section ref={section} className={s.testimonials} id="testimonials" data-component="testimonial-loop">
   <div className={s.testimonialBg}><Artwork name="testimonials-background.webp"/></div>
   <h2 data-be-reveal>Testimonies that speak my results</h2>
   <div ref={rail} className={s.testimonialRail} tabIndex={0} role="region" aria-label="Testimonials. Use the pagination dots or left and right arrow keys.">
-   {cards("before")}{cards("original")}{cards("after")}
+   {count>1&&cards("before")}{cards("original")}{count>1&&cards("after")}
   </div>
   <div className={s.testimonialPagination} role="group" aria-label="Choose testimonial">
-   {testimonials.map((t,i)=><button key={t.name} type="button" aria-label={"Show testimonial by "+t.name} aria-current={active===i?"true":undefined} data-active={active===i} onClick={()=>controller.current?.select(i)}><span/></button>)}
+   {records.map((t,i)=><button key={t.id} type="button" aria-label={"Show testimonial by "+t.name} aria-current={active===i?"true":undefined} data-active={active===i} onClick={()=>controller.current?.select(i)}><span/></button>)}
   </div>
  </section>;
 }

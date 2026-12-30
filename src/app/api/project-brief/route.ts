@@ -1,4 +1,8 @@
 import {randomUUID} from "node:crypto";
+import {emailConfiguration,deliverPortfolioEmail,type EmailConfig} from "@/server/email-delivery";
+import {after} from "next/server";
+import {notifyOwnerSubmission} from "@/server/owner-push";
+import {workspaceEnvironment} from "@/server/workspace-environment";
 import {isIP} from "node:net";
 import {createSubmissionStore,readStoreConfig,storeConfigIssue,SubmissionStoreHttpError,deliverDurableSubmission,type DeliveryOutcome,type SubmissionEnvironment} from "@/server/submission-store";
 import {submissionHtml} from "@/content/submission-html";
@@ -9,7 +13,6 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=40;
 const MAX_BODY=24000;
-const previewSender="Beng Espoir Portfolio <onboarding@resend.dev>";
 const emailPattern=/^[^\s@<>(),;:"\\\[\]]+@[^\s@<>(),;:"\\\[\]]+\.[^\s@<>(),;:"\\\[\]]+$/;
 const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json=(body:object,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
@@ -20,15 +23,12 @@ function configuration(){
  const inbox=process.env.PORTFOLIO_INBOX;
  if(!inbox||!emailPattern.test(inbox))return null;
  if(environment!=="preview"&&environment!=="production")return null;
- const key=environment==="preview"?(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY):process.env.RESEND_API_KEY;
- if(!key)return null;
+ const mail=emailConfiguration(environment);
+ if(!mail)return null;
  const store=readStoreConfig(process.env);
  if(!store)return null;
  if(environment==="production"&&process.env.PORTFOLIO_PUBLIC_SUBMISSIONS_ENABLED!=="true")return null;
- const from=process.env.PORTFOLIO_RESEND_FROM;
- if(environment==="production"&&(!from||!emailPattern.test(from)||/@(?:[^@.]+\.)*resend\.dev$/i.test(from)))return null;
- const sender=from&&emailPattern.test(from)?"Beng Espoir Portfolio <"+from+">":previewSender;
- return {environment,inbox,key,sender,store:createSubmissionStore(store)};
+ return {environment,inbox,mail,store:createSubmissionStore(store)};
 }
 function previewDiagnostic(reason:string){
  // Fixed codes only: no request data, credential values, URLs or response bodies.
@@ -39,7 +39,7 @@ export async function GET(){
  if(!config){
   if(process.env.VERCEL_ENV==="preview"){
    const inbox=process.env.PORTFOLIO_INBOX;
-   previewDiagnostic(!inbox||!emailPattern.test(inbox)?"missing_or_invalid_inbox":!(process.env.RESEND_KEY_PREVIEW||process.env.RESEND_API_KEY)?"missing_email_key":storeConfigIssue(process.env)??"configuration_unavailable");
+   previewDiagnostic(!inbox||!emailPattern.test(inbox)?"missing_or_invalid_inbox":!emailConfiguration("preview")?"missing_email_configuration":storeConfigIssue(process.env)??"configuration_unavailable");
   }
   return json({available:false});
  }
@@ -105,7 +105,7 @@ export async function POST(req:Request){
   try{
    const outcome=await deliverDurableSubmission(config.store,{environment:config.environment,requestId,claimId:randomUUID(),doc,ip},idem=>sendEmail(config,doc,idem));
    switch(outcome){
-    case "accepted":return json({ok:true});
+    case "accepted":if(workspaceEnvironment()===config.environment)after(()=>notifyOwnerSubmission(requestId));return json({ok:true});
     case "limited":return json({ok:false,error:"Too many attempts. Please try again later."},429);
     case "conflict":return json({ok:false,error:"This request has changed. Please review your details and start a new request."},409);
     case "busy":return json({ok:false,error:"Your request is being processed. Retry the same request in a minute."},409);
@@ -117,21 +117,6 @@ export async function POST(req:Request){
    return json({ok:false,error:"Submission could not be confirmed. Please retry the same request later."},503);
   }
 }
-async function sendEmail(config:{key:string;inbox:string;sender:string},doc:SubmissionDocument,idem:string):Promise<DeliveryOutcome>{
- try{
-  const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{
-   Authorization:"Bearer "+config.key,
-   "Content-Type":"application/json","Idempotency-Key":idem
-  },body:JSON.stringify({from:config.sender,to:[config.inbox],reply_to:doc.email,subject:"Portfolio | "+submissionTitles[doc.kind],html:submissionHtml(doc),text:submissionText(doc)}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
-  if(!result.ok){
-   console.warn("Portfolio email rejected",result.status);
-   return {ok:false,failure:result.status===429?"rate_limited":result.status===409?"unconfirmed":"rejected"};
-  }
-  const receipt:unknown=await result.json();
-  if(!receipt||typeof receipt!=="object"||!("id" in receipt)||typeof receipt.id!=="string"||!receipt.id||receipt.id.length>200)return {ok:false,failure:"unconfirmed"};
-  return {ok:true,providerId:receipt.id};
- }catch{
-  console.warn("Portfolio email request failed or timed out");
-  return {ok:false,failure:"unconfirmed"};
- }
+async function sendEmail(config:{mail:EmailConfig;inbox:string},doc:SubmissionDocument,idem:string):Promise<DeliveryOutcome>{
+ return deliverPortfolioEmail(config.mail,{to:config.inbox,replyTo:doc.email,subject:"Portfolio | "+submissionTitles[doc.kind],html:submissionHtml(doc),text:submissionText(doc),idempotencyKey:idem});
 }

@@ -7,32 +7,27 @@ import "@/styles/cursor.css";
 import {BrandCursor} from "@/components/ui/BrandCursor";
 import {ProjectCursor} from "@/components/site/MotionEnhancements";
 import { PortfolioMotionProvider } from "@/components/motion/PortfolioMotionProvider";
+import {PortfolioAnalytics} from "@/components/site/PortfolioAnalytics";
+import {workspaceEnvironment} from "@/server/workspace-environment";
+import {siteOrigin,homeTitle,homeDescription,socialImagePath} from "@/content/seo";
+import {noIndex} from "@/server/seo";
 
-const portfolioTitle = "Beng Espoir - Product Designer & Software Engineer";
-const portfolioDescription = "Product Designer and Software Engineer building web and mobile products, from idea and design to development. Explore my work, case studies and experience.";
-const socialImage = {url:"/social-preview-v1.png",width:1200,height:630,alt:"Beng Espoir - Product Designer and Software Engineer"};
-
-export const metadata: Metadata = {
-  metadataBase: new URL("https://bengespoir.vercel.app"),
-  title: {default:portfolioTitle,template:"%s - Beng Espoir"},
-  description: portfolioDescription,
-  openGraph: {
-    type:"website",siteName:"Beng Espoir",title:portfolioTitle,description:portfolioDescription,
-    images:[socialImage],
-  },
-  twitter: {
-    card:"summary_large_image",title:portfolioTitle,description:portfolioDescription,
-    images:[socialImage],
-  },
-  // Keep indexing policy unchanged until the separately planned SEO iteration.
-  robots: { index: false, follow: false },
+const socialImage={url:socialImagePath,width:1200,height:630,alt:homeTitle};
+export const metadata:Metadata={
+ metadataBase:new URL(siteOrigin),
+ title:{default:homeTitle,template:"%s - Beng Espoir"},
+ description:homeDescription,
+ openGraph:{type:"website",siteName:"Beng Espoir",title:homeTitle,description:homeDescription,images:[socialImage]},
+ twitter:{card:"summary_large_image",title:homeTitle,description:homeDescription,images:[socialImage]},
+ // Fail closed; only explicitly designated public pages override this.
+ robots:noIndex,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
       <body>
-        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>
+        <PortfolioMotionProvider>{children}<BrandCursor/><ProjectCursor/></PortfolioMotionProvider>{workspaceEnvironment()&&<PortfolioAnalytics production={workspaceEnvironment()==="production"}/>}
       </body>
     </html>
   );

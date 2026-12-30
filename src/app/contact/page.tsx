@@ -1,8 +1,9 @@
 import type {Metadata} from "next";
+import {publicMetadata} from "@/server/seo";
 import {InteriorPage,PageIntro} from "@/components/site/InteriorPage";
 import {ContactForms} from "@/components/ui/ContactForms";
 import {configuredConsultationBookingUrl} from "@/content/consultation";
-export const metadata:Metadata={title:"Contact"};
+export const metadata:Metadata=publicMetadata("/contact","Contact","Contact Beng Espoir about product design and software engineering roles, contracts or collaborations.");
 export default async function ContactPage({searchParams}:{searchParams:Promise<{intent?:string|string[]}>}){
  const {intent}=await searchParams;
  const kind=intent==="hiring"?"hiring":intent==="message"?"contact":null;
