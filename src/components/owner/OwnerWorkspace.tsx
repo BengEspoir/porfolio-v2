@@ -15,6 +15,7 @@ import {InsightManager} from "./InsightManager";
 import {TestimonialManager} from "./TestimonialManager";
 import {AnalyticsDashboard} from "./AnalyticsDashboard";
 import {OwnerAppControls} from "./OwnerAppControls";
+import {OwnerNotificationCenter} from "./OwnerNotificationCenter";
 import {SeoReleasePanel} from "./SeoReleasePanel";
 import {ReleaseChecklist} from "./ReleaseChecklist";
 import {OwnerIcon,type OwnerIconName} from "./OwnerIcon";
@@ -81,15 +82,15 @@ async function Overview({otpVerified,production}:{otpVerified:boolean;production
   </Panel>
  </>;
 }
-function SectionContent({section,otpVerified,production}:{section:OwnerSection;otpVerified:boolean;production:boolean}){
+function SectionContent({section,otpVerified,production,targetRequest}:{section:OwnerSection;otpVerified:boolean;production:boolean;targetRequest?:string}){
  switch(section){
  case "overview":return <Overview otpVerified={otpVerified} production={production}/>;
  case "projects":return <ProjectDraftManager production={production} seeds={workCatalog.map((p,i):DraftSeed=>({slug:p.slug,existing:true,galleryCount:galleryFor(p).length,document:{title:p.title,category:p.category,context:p.context,role:p.role,summary:p.summary,heading:p.heading,intro:caseStories[p.slug]?.intro??p.intro,sections:(caseStories[p.slug]?.sections??p.sections).map(x=>({title:x.title,copy:x.copy})),filters:projectFilters.filter(x=>p.filters.includes(x)),featured:Boolean(p.featured),order:i+1,preview:p.preview,phone:p.phone??"",website:p.website??"",accent:p.accent,media:{desktop:p.preview?{source:"bundled",name:p.preview}:null,mobile:p.phone?{source:"bundled",name:p.phone}:null,gallery:galleryFor(p).map(g=>({source:"bundled",name:g.name,alt:g.alt,label:g.label,caption:g.caption??"",kind:g.kind,width:g.width,height:g.height,group:g.group,phase:g.phase}))}}}))}/>;;
  case "insights":return <InsightManager production={production}/>;
  case "testimonials":return <TestimonialManager production={production}/>;
- case "reading-rooms":return <PrivateAccessManager otpVerified={otpVerified} production={production}/>;
+ case "reading-rooms":return <PrivateAccessManager otpVerified={otpVerified} production={production} targetRequest={targetRequest}/>;
  case "workspace":return <><Panel title="Workspace tools" description="Your content and account settings."><SecondaryLinks/></Panel><OwnerAppControls production={production}/><Panel title="Account" description="Manage your current owner session."><OwnerLogout/></Panel></>;
- case "inbox":return <SubmissionInbox otpVerified={otpVerified} production={production}/>;
+ case "inbox":return <SubmissionInbox otpVerified={otpVerified} production={production} targetRequest={targetRequest}/>;
  case "analytics":return <AnalyticsDashboard production={production}/>;
  case "settings":return <><Panel title="Security" description="Your current session was authorized by the server."><dl className={s.details}><div><dt>Authentication</dt><dd>Supabase password + email code</dd></div><div><dt>Access</dt><dd>Approved owner only</dd></div><div><dt>Session lifetime</dt><dd>Up to 30 minutes</dd></div><div><dt>Environment</dt><dd>{production?"Production":"Preview"}</dd></div><div><dt>Email verification</dt><dd>{otpVerified?"Verified for current session":"Verification required"}</dd></div><div><dt>Data access</dt><dd>{production?"Live drafts, submissions and reading rooms":"Preview drafts, submissions and reading rooms"}</dd></div></dl></Panel><Panel title="Publishing" description={production?"Explicit publishing updates your live public portfolio.":"The live portfolio remains independent of this Preview workspace."}><a className={s.textLink} href={site} target="_blank" rel="noopener noreferrer">Open production portfolio<SourceIcon name="arrow-stack"/></a><div className={s.note}>{production?"Only explicit publications update the live site. Drafts remain private.":"Preview publications stay isolated from production."}</div></Panel><ReleaseChecklist production={production}/><SeoReleasePanel production={production}/><OwnerAppControls production={production}/><Panel title="Account"><OwnerLogout/></Panel></>;
  }
@@ -97,7 +98,7 @@ function SectionContent({section,otpVerified,production}:{section:OwnerSection;o
 
 /** The calling server page must authorize the session on every request.
  * Project draft API independently checks verified owner access. */
-export function OwnerWorkspace({section,otpVerified,pauseUntil}:{section:OwnerSection;otpVerified:boolean;pauseUntil:string|null}){
+export function OwnerWorkspace({section,otpVerified,pauseUntil,targetRequest}:{section:OwnerSection;otpVerified:boolean;pauseUntil:string|null;targetRequest?:string}){
  const production=workspaceEnvironment()==="production";
  const current=sections.find(item=>item.key===section)!;
  const activeMobile=mobileTabs.some(t=>t.key===section)?section:"workspace";
@@ -110,8 +111,8 @@ export function OwnerWorkspace({section,otpVerified,pauseUntil}:{section:OwnerSe
   </aside>
   <header className={s.mobileHeader}><Link href="/owner" className={s.identity} prefetch={false}><span className={s.logo} aria-hidden="true">E</span><span><strong>Beng Espoir</strong><small>Owner workspace</small></span></Link><span className={s.mobilePreview}>{production?"Live":"Preview"}</span></header>
   <main id="owner-main" tabIndex={-1} className={s.main}>
-   <header className={s.header}><div><p className={s.eyebrow}>PORTFOLIO MANAGEMENT</p><h1 className={s.pageTitle}><OwnerIcon name={current.key as OwnerIconName} size={30}/>{current.label}</h1><p>{current.description}</p></div><span className={s.status}><span className={s.dot}/>Authorized session</span></header>
-   <div className={s.content}>{activeMobile==="workspace"&&section!=="workspace"&&<Link className={s.mobileBack} href="/owner/workspace" prefetch={false}><OwnerIcon name="left" size={18}/>Workspace tools</Link>}{pauseUntil&&<div className={s.note+" "+s.securityNotice} role="status"><OwnerIcon name="alert" size={20}/><span>Email OTP temporarily paused for Preview testing. Password protection remains active. Real submission details still require an email-verified session.</span></div>}<SectionContent section={section} otpVerified={otpVerified} production={production}/></div>
+   <header className={s.header}><div><p className={s.eyebrow}>PORTFOLIO MANAGEMENT</p><h1 className={s.pageTitle}><OwnerIcon name={current.key as OwnerIconName} size={30}/>{current.label}</h1><p>{current.description}</p></div><div className={s.headerActions}><span className={s.status}><span className={s.dot}/>Authorized session</span><OwnerNotificationCenter/></div></header>
+   <div className={s.content}>{activeMobile==="workspace"&&section!=="workspace"&&<Link className={s.mobileBack} href="/owner/workspace" prefetch={false}><OwnerIcon name="left" size={18}/>Workspace tools</Link>}{pauseUntil&&<div className={s.note+" "+s.securityNotice} role="status"><OwnerIcon name="alert" size={20}/><span>Email OTP temporarily paused for Preview testing. Password protection remains active. Real submission details still require an email-verified session.</span></div>}<SectionContent section={section} otpVerified={otpVerified} production={production} targetRequest={targetRequest}/></div>
    <footer className={s.footer}>Private workspace · {production?"Live publishing enabled.":"Publishing is limited to Preview."}</footer>
   </main>
   <nav className={s.bottomNav} aria-label="Mobile owner navigation">{mobileTabs.map(tab=><Link key={tab.key} href={href(tab.key)} prefetch={false} aria-current={activeMobile===tab.key?"page":undefined}><span className={s.tabIcon}><OwnerIcon name={tab.key} size={23}/></span><span>{tab.label}</span></Link>)}</nav>
