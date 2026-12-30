@@ -177,3 +177,12 @@ export async function ownerAnalyticsReport(days:number):Promise<unknown>{
  const res=await call(config.url,"/rest/v1/rpc/"+ownerRpcPrefix(config.environment)+"analytics_report",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_days:days})});
  if(!res.ok)throw new Error("Analytics unavailable");return res.json();
 }
+
+/** Notification data/read receipts use the current verified owner JWT, never a service key. */
+export async function ownerNotificationRpc(action:"list"|"read"|"read_all"|"locate",requestId:string|null=null):Promise<unknown>{
+ const config=ownerConfig(),token=(await cookies()).get(OWNER_COOKIE)?.value;
+ if(!config||!isAccessToken(token)||!(await ownerSessionAllowed(token)))throw new Error("Owner authorization required");
+ const res=await call(config.url,"/rest/v1/rpc/portfolio_owner_notifications",{method:"POST",headers:{apikey:publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_environment:config.environment,p_action:action,p_request:requestId})});
+ if(!res.ok)throw new Error("Notifications unavailable");
+ return res.json();
+}
