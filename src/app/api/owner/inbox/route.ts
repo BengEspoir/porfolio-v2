@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {workspaceEnvironment} from "@/server/workspace-environment";
-import {currentOwnerAllowed,isSameOriginPost,ownerInboxRpc} from "@/server/owner-auth";
+import {currentOwnerAllowed,isSameOriginPost,ownerNotificationRpc,ownerInboxRpc} from "@/server/owner-auth";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow"}});
@@ -11,6 +11,15 @@ export async function GET(req:Request){
  if(!await currentOwnerAllowed())return reply({ok:false},401);
  const q=new URL(req.url).searchParams,m=q.get("mode")??(workspaceEnvironment()==="production"?"production":"demo"),offset=Number(q.get("offset")??0);
  if(!mode(m)||!Number.isInteger(offset)||offset<0||offset>100000)return reply({ok:false},400);
+ const requestId=q.get("request");
+ if(requestId){
+  if(!id(requestId)||m==="demo")return reply({ok:false},400);
+  try{
+   const location=await ownerNotificationRpc("locate",requestId) as {section?:string;offset?:number;data?:unknown}|null;
+   if(!location||location.section!=="inbox"||!Number.isInteger(location.offset)||!location.data)return reply({ok:false},404);
+   return reply({ok:true,inbox:location.data,offset:location.offset});
+  }catch{return reply({ok:false},503);}
+ }
  try{return reply({ok:true,inbox:await ownerInboxRpc("list",{p_mode:m,p_limit:25,p_offset:offset})});}catch{return reply({ok:false},503);}
 }
 export async function POST(req:Request){
