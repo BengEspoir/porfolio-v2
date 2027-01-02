@@ -1,4 +1,4 @@
-# MVP 2 — Template Studio, Ask Espoir and Ask Explorer
+# MVP 2 — Template Studio and Ask Espoir
 Status: implementation roadmap; no public activation authorized by this document.
 
 ## Scope and existing foundation
@@ -19,11 +19,11 @@ Proposed routes /templates, /templates/category/[slug], /templates/[slug], /temp
 ## 5. Customization
 Use the template's declared editable schema: name, profession/business, short bio, optional location/experience, palette, approved font choices, optional imagery and monogram, CTA text and section options where supported. Keep changes local to preview, with reset and responsive controls. No account required; collect contact information only on explicit consultation submission. Never modify original design. Provide preview of actual navigation, interactive component states and page changes. Label samples and simulated transactions honestly.
 
-## 6. Ask Espoir — public knowledge assistant
+## 6. Ask Espoir — portfolio knowledge capability
 Use an approved public-only knowledge index from portfolio content, project evidence, services, FAQs and consultation paths. Give source links, acknowledge unknowns and never expose private records or invent project outcomes. No write tools or arbitrary web requests. Reuse existing provider foundation after validating current API/model availability and terms. Provide manual browsing fallback.
 
-## 7. Ask Explorer — concept generator (previous working label Access One)
-After catalogue browsing, offer a short guided chat or form. Collect profession/business, brief background, optional experience, goals, colors and logo preferences. Generate validated structured JSON containing approved layout IDs, compatible page/section variants, theme and bounded text. Render with the same registry. Allow regeneration, layout switches and color editing. Label Concept Preview: not a finished site or source Figma file. No arbitrary HTML, JS, CSS, remote fetches or generated execution. Do not fabricate credentials, achievements or testimonials. Reject invalid configs, use deterministic fallback, reserve durable per-session/global quota for each provider attempt, protect secrets server-side, cap time/tokens and avoid paid services unless approved. No image-generation dependency for MVP. Confirm final feature label with owner.
+## 7. Ask Espoir — website concept capability
+After catalogue browsing, offer a short guided chat or form. Collect profession/business, brief background, optional experience, goals, colors and logo preferences. Generate validated structured JSON containing approved layout IDs, compatible page/section variants, theme and bounded text. Render with the same registry. Allow regeneration, layout switches and color editing. Label Concept Preview: not a finished site or source Figma file. No arbitrary HTML, JS, CSS, remote fetches or generated execution. Do not fabricate credentials, achievements or testimonials. Reject invalid configs, use deterministic fallback, reserve durable per-session/global quota for each provider attempt, protect secrets server-side, cap time/tokens and avoid paid services unless approved. No image-generation dependency for MVP. Both capabilities belong to one assistant named Ask Espoir. Reuse the existing front-facing Ask Espoir homepage icon/illustration and launcher component for all assistant entry points, including the template catalogue. Preserve its artwork, appearance and branding. Do not introduce a second assistant name, icon, or visual identity. Context determines whether the assistant answers portfolio questions or guides concept creation; the public identity stays the same.
 
 ## 8. Consultation handoff
 Use existing request workflow; carry template ID and version or concept configuration, scope, selected palette and visitor notes. Collect contact preference and consent only on submit. Preserve idempotency, durable request storage, owner inbox, email and push. Booking stays optional and only show a confirmed appointment after provider confirmation. No automatic deployment or purchase.
