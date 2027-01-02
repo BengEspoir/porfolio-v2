@@ -27,7 +27,6 @@ export default async function CaseStudy({params,searchParams}:{params:Promise<{s
   <Action href="/work">View all projects</Action>
   <header className={s.caseIntro}><p className={s.kicker} data-be-reveal>{p.title.toUpperCase()} · {projectContextLabels[p.context].toUpperCase()} · {p.role.toUpperCase()}</p><h1 data-be-reveal>{p.heading}</h1><p data-be-reveal>{p.publishedDraft?p.intro:story?.intro??p.intro}</p></header>
   {story&&<CaseEvidence story={story}/>}
-  {p.website&&!liveWebsite&&<div className={s.caseActions} data-be-reveal style={{marginBottom:24}}><Action href={p.website} blue>Visit live website</Action></div>}
   {dashboardMode&&<div className={s.caseActions} style={{marginBottom:20}}><Action href="/work?category=dashboards">All dashboards</Action><Action href={"/work/"+slug}>Full case gallery</Action></div>}
   {mobileMode&&<div className={s.caseActions} style={{marginBottom:20}}><Action href="/work?category=mobile-apps">All mobile apps</Action><Action href={"/work/"+slug}>Full case gallery</Action></div>}
   {liveWebsite?(storefront&&<figure className={s.caseStorefront} data-component="storefront-preview" data-be-reveal>
@@ -36,6 +35,7 @@ export default async function CaseStudy({params,searchParams}:{params:Promise<{s
   </figure>):<ProjectGallery key={String(view)} images={dashboardMode?dashboardImages:mobileMode?mobileImages:galleryFor(p)} project={p.slug} managed={Boolean(p.publishedDraft)}/>}
   {slug==="dropam"&&<DropamWalkthrough/>}
   <div className={s.caseBody}>{(p.publishedDraft?p.sections:story?.sections??p.sections).map(item=><section key={item.title}><h2 data-be-reveal>{item.title}</h2><p data-be-reveal>{item.copy}</p></section>)}{story&&<EvidenceBoundary>{story.limit}</EvidenceBoundary>}</div>
-  <div className={s.caseActions} data-component="case-closing-actions">{liveWebsite&&p.website?<Action href={p.website} blue>View live website</Action>:null}<Action href="/work">View all projects</Action>{!liveWebsite&&<Action href="/process">See my process</Action>}{isReadingRoomSlug(slug)&&<Action href={"/reading-room/"+slug} blue>Request private project access</Action>}</div>
+  {slug==="afriksabify"&&p.website==="https://afriksabify.com/"&&<p>Project website availability may vary.</p>}
+  <div className={s.caseActions} data-component="case-closing-actions">{p.website?<Action href={p.website} blue>Visit website</Action>:null}<Action href="/work">View all projects</Action>{!liveWebsite&&<Action href="/process">See my process</Action>}{isReadingRoomSlug(slug)&&<Action href={"/reading-room/"+slug} blue>Request private project access</Action>}</div>
  </main><Footer/><SiteMotion/></div>;
 }
