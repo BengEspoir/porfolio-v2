@@ -13,7 +13,11 @@ export function AiProviderDiagnostics({configured}:{configured:Record<Provider,b
   if(lock.current)return;lock.current=true;const key=provider+":"+task;setBusy(key);setError("");
   try{
    const res=await fetch("/api/owner/ai-test?provider="+provider+"&task="+task,{method:"POST",cache:"no-store"});
-   if(!res.ok)throw Error(res.status===401?"Session expired. Sign in again.":"Test unavailable.");
+   if(!res.ok){
+    const detail=await res.json().catch(()=>null);
+    const reasons:Record<string,string>={preview_required:"Open the Preview deployment.",origin_rejected:"Request origin rejected. Reload this dashboard and retry.",verification_required:"Session requires email verification. Sign in again.",unexpected_body:"Unexpected test request body.",invalid_body:"Could not read test request.",invalid_selection:"Invalid model selection.",internal_error:"Internal diagnostic error."};
+    throw Error((reasons[detail?.reason]??"Diagnostic request failed")+" (HTTP "+res.status+").");
+   }
    const data=await res.json() as Check;
    if(typeof data.ok!=="boolean"||typeof data.model!=="string")throw Error("Invalid test response.");
    setChecks(old=>({...old,[key]:data}));
